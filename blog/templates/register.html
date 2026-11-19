@@ -1,0 +1,66 @@
+{% extends "login-register.html" %}
+{% load static %}
+{% block content %}
+<div id="login-form-panel">
+    <h1 class="text-center m-auto fw-bolder text-light fs-3 rounded-bottom-pill w-50" style="background-color: rgb(144, 71, 3);font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;">Sign up</h1>
+    <form method="POST" action="{% url 'register' %}" class="d-flex flex-column align-items-center gap-4 mt-5" style="padding:0 3.2rem;">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="text-danger w-100">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="w-100">
+            <div class="input-group">
+                <span class="input-group-text bg-warning">
+                    <i class="bi-person-fill text-light"></i>
+                </span>
+                <input type="text" id="username" name="username" class="form-control input-with-eye" placeholder="Enter your name" value="{{ form.username.value|default_if_none:'' }}">
+                <button type="button" class="input-eye toggle-password" aria-label="Hide username" aria-pressed="true" data-target="username">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
+            {% if form.username.errors %}<div class="text-danger">{{ form.username.errors }}</div>{% endif %}
+        </div>
+        <div class="w-100">
+            <div class="input-group">
+                <span class="input-group-text bg-warning">
+                    <i class="bi-envelope-fill text-light"></i>
+                </span>
+                <input type="email" id="email" name="email" class="form-control input-with-eye" placeholder="Enter your email address" value="{{ form.email.value|default_if_none:'' }}">
+                <button type="button" class="input-eye toggle-password" aria-label="Hide email" aria-pressed="true" data-target="email">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
+            {% if form.email.errors %}<div class="text-danger">{{ form.email.errors }}</div>{% endif %}
+        </div>
+        <div class="w-100">
+            <div class="input-group">
+                <span class="input-group-text bg-warning">
+                    <i class="bi-key-fill text-light"></i>
+                </span>
+                <input type="password" id="password" name="password1" class="form-control input-with-eye" placeholder="Create your password">
+                <button type="button" class="input-eye toggle-password" aria-label="Show password" aria-pressed="false" data-target="password">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
+            {% if form.password1.errors %}<div class="text-danger">{{ form.password1.errors }}</div>{% endif %}
+        </div>
+        <div class="w-100">
+            <div class="input-group">
+                <span class="input-group-text bg-warning">
+                    <i class="bi-key-fill text-light"></i>
+                </span>
+                <input type="password" id="password-confirm" name="password2" class="form-control input-with-eye" placeholder="Confirm your password">
+                <button type="button" class="input-eye toggle-password" aria-label="Show confirmation password" aria-pressed="false" data-target="password-confirm">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
+            {% if form.password2.errors %}<div class="text-danger">{{ form.password2.errors }}</div>{% endif %}
+        </div>
+        <button class="btn login-submit w-50 text-white fw-bolder p-2 rounded-3" type="submit">
+            Register
+        </button>
+    </form>
+    <p class="text-center m-0 fst-italic fw-bolder fs-4" style="color: rgb(255, 102, 0);">Or</p>
+    <p class="text-center text-muted">Already have an account? <a href="{% url 'login' %}" style="color: rgb(255, 132, 0);">Login</a></p>
+</div>
+{% endblock %}

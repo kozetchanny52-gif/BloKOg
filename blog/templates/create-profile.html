@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <title>Create profile</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        <link rel="stylesheet" href="{% static 'blog/css/style.css' %}">
+</head>
+<body class="create-profile-page">
+    <div class="create-profile position-relative rounded-2">
+        <h1 class="text-center m-auto fw-bolder text-light fs-4 rounded-bottom-pill w-50 p-2" style="background-color: rgb(144, 71, 3);font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;">Your profile</h1>
+        <form method="POST" enctype="multipart/form-data" >
+            {% csrf_token %}
+            {% if form.errors %}
+                <div class="text-danger">There are errors in the form. Please correct the highlighted fields below.</div>
+            {% endif %}
+
+            <div>
+                <div class="profile-upload">
+                    <label for="{{ form.profile_picture.id_for_label }}" class="upload-circle position-relative overflow-hidden">
+                        {% if form.instance.profile_picture %}
+                            <img src="{{ form.instance.profile_picture.url }}" class="position-absolute w-100 h-100 object-fit-cover" alt="Current profile picture">
+                        {% else %}
+                            <i class="bi bi-camera fs-2"></i>
+                        {% endif %}
+                    </label>
+                    <input
+                        type="file"
+                        id="{{ form.profile_picture.id_for_label }}"
+                        name="profile_picture"
+                        accept="image/*"
+                        hidden
+                    >
+                </div>
+                {% if form.profile_picture.errors %}
+                    <div class="text-danger">{{ form.profile_picture.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="{{ form.display_name.id_for_label }}">Display name</label>
+                <input
+                    type="text"
+                    id="{{ form.display_name.id_for_label }}"
+                    name="display_name"
+                    class="p-2 rounded-pill border-0"
+                    placeholder="eg:Tchany"
+                    value="{{ form.display_name.value|default_if_none:'' }}"
+                >
+                {% if form.display_name.errors %}
+                    <div class="text-danger">{{ form.display_name.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="{{ form.bio.id_for_label }}">Bio</label>
+                <textarea
+                    name="bio"
+                    id="{{ form.bio.id_for_label }}"
+                    rows="5"
+                    class="rounded-2 border-0"
+                    placeholder="Tell us about yourself..."
+                ></textarea>
+                {% if form.bio.errors %}
+                    <div class="text-danger">{{ form.bio.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="{{ form.location.id_for_label }}">Location</label>
+                <select id="{{ form.location.id_for_label }}" name="location" class="p-2 rounded-pill border-0">
+                    <option value="">Select a location</option>
+                    {% for value, label in form.location.field.choices %}
+                        <option value="{{ value }}" {% if form.location.value == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                {% if form.location.errors %}
+                    <div class="text-danger">{{ form.location.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="{{ form.interests.id_for_label }}">Interest</label>
+                <select id="{{ form.interests.id_for_label }}" name="interests" class="p-2 rounded-pill border-0">
+                    <option value="">Select an interest</option>
+                    {% for value, label in form.interests.field.choices %}
+                        <option value="{{ value }}" {% if form.interests.value == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                {% if form.interests.errors %}
+                    <div>{{ form.interests.errors }}</div>
+                {% endif %}
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="text-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <button type="submit" class="w-100 rounded-pill border-0 fs-5 mt-3 p-2">Create profile</button>
+        </form>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <title>Document</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'blog/css/style.css' %}">
+</head>
+<body  id="login-body">
+    <div class="rounded-2" id="login-container">
+        <div id="login-brand-panel">
+            <div class="login-brand-content">
+                <p class="navbar-brand small">bloKOg</p>
+                <p class="login-slogan">Find your next favorite story.</p>
+            </div>
+        </div>
+        {% block content %}
+        {% endblock %}
+    </div>
+    <script>
+        document.querySelectorAll(".toggle-password").forEach((button) => {
+            const input = document.getElementById(button.dataset.target);
+            const originalType = input.type;
+
+            button.addEventListener("click", () => {
+                const isMasked = input.type === "password";
+                input.type = isMasked ? (originalType === "password" ? "text" : originalType) : "password";
+                button.setAttribute("aria-pressed", String(isMasked));
+                button.setAttribute("aria-label", `${isMasked ? "Hide" : "Show"} ${input.name}`);
+                button.querySelector("i").className = isMasked ? "bi bi-eye-slash" : "bi bi-eye";
+            });
+        });
+    </script>
+</body>
+</html>

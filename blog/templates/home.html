@@ -1,0 +1,32 @@
+{% extends "root.html" %}
+{% load static %}
+
+{% block content %}
+<main class="container container-bg position-relative text-center text-white">
+    <img src="{% static 'blog/images/hero-background.png' %}" alt="" class="position-absolute top-0 start-0 w-100 h-100 object-cover" id="main_image">
+    <div class="w-25" id="image_left">
+        <img src="{% static 'blog/images/Screenshot 2026-11-11 190847.png' %}"  alt="" style="width: 210px;">
+    </div>
+    <div class="w-25 rounded-3" id="image_right">
+        <img src="{% static 'blog/images/image_left.png' %}"  style="width:250px;"  alt="">
+    </div>
+    <div id="article_stack">
+        <img src="{% static 'blog/images/article1.png' %}" alt="Preview of a blog article">
+    </div>
+    <div class="hero-text" style="margin-top: 2em;">
+        <h1>bloKOg</h1>
+        <p class="m-0 text-capitalize">where ideas turn into knowledge</p>
+        <p class="small hero-description" style="font-family:'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif">Explore fresh ideas and inspiring stories from around the world. Find practical insights and thoughtful perspectives that spark your curiosity.</p>
+        <div class="buttons-container d-flex gap-3 justify-content-center">
+            <a href="" class="btn rounded-pill">Explore posts <span class="bi-arrow-right ms-2 fw-bolder"></span></a>
+            <a href="" class="btn rounded-pill">Craft your thoughts</a>
+        </div>
+    </div>
+    <div class="hero-word-stack" aria-label="Top stories, most loved, fresh ideas">
+        <span class="hero-word-kicker">✦ &nbsp; A little inspiration</span>
+        <span class="hero-word-main">Top</span>
+        <span class="hero-word-accent">stories</span>
+        <span class="hero-word-footer">Most loved &nbsp;·&nbsp; Always fresh</span>
+    </div>
+</main>
+{% endblock %}
