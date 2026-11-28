@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 from .models import Post
 from django.utils import timezone
 
@@ -9,8 +9,9 @@ def posts(request):
     return render(request, "post/posts.html",{"posts":posts})
 
 
-def post(request):
-    return render(request, "post/post.html")
+def post(request, slug):
+    post = get_object_or_404(Post, slug=slug)
+    return render(request, "post/post.html", {"post": post})
 
 
 def create_post(request):
