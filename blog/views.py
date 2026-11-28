@@ -9,8 +9,8 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
-from post.models import Profile
-
+from post.models import Profile,Post
+from django.core.paginator import Paginator
 from .forms import Profile as ProfileForm
 from .forms import RegistrationForm
 
@@ -19,14 +19,12 @@ def home(request):
     return render(request, "home.html")
 
 
-def posts(request):
-    return render(request, "post/post.html")
+def users(request):
 
+    return render(request, "users.html")
 
 def about(request):
     return render(request, "about.html")
-
-
 
 @login_required
 def profile(request):

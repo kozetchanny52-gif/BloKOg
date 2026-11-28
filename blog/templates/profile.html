@@ -9,8 +9,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{% static 'blog/css/style.css' %}">
 </head>
-<body style="background-color: rgb(253, 236, 191);">
-    <div class="d-flex justify-content-center m-auto rounded-2 p-2" style="gap: 3.6rem;background-color: rgb(171, 95, 20);width: 94%;margin: 9px auto !important;">
+<body style="background-color: rgb(255, 224, 184);">
+    <div class="d-flex justify-content-center m-auto rounded-2 p-2" style="gap: 3.4rem;background-image:linear-gradient(to right, rgb(171, 95, 20) 50%,rgb(240, 225, 149));width: 94%;margin: 9px auto !important;">
         <div class="position-avatar">
             {% if profile_photo and profile_photo.name != "profile/default-profile.png" %}
                 <img src="{{ profile_photo.url }}"
@@ -28,7 +28,7 @@
             <p class="profile-email text-warning m-0">{{ request.user.email }}</p>
             <p class="profile-location small m-0" style="color: rgb(195, 193, 193);"><i class="bi-geo-alt-fill text-danger"></i>{{ location }}</p>
             <p class="profile-bio fs-6 text-white fw-semibold">{{ bio }}</p>
-            <p class="profile-interests badge border border-0 border-white text-white fw-bolder" style="background-color: rgb(255, 111, 0);">{{ interest }}</p>
+            <p class="profile-interests badge border border-0 border-white bg-body" style="color: rgb(255, 111, 0);">{{ interest }}</p>
           </div>
           <a href="{% url 'edit_profile' %}"  class="btn  ms-auto align-self-start mt-4 me-5 text-white fw-bolder" style="background-color: rgb(227, 104, 4);"><i class="bi-pencil"></i> Edit profile</a>
         </div>
@@ -37,7 +37,7 @@
         <div class="card-header border-0 p-2 d-flex align-items-center justify-content-center gap-3" style="height: 70px;">
             <ul class="nav nav-underline" style="gap:3.8rem;">
                 <li class="nav-item"><a href="#" class="nav-link active fs-2"><i class="bi-file-text"></i>posts</a></li>
-                <li class="nav-item"><a href="#" class="nav-link fs-2"><i class="bi-info-circle"></i> about</a></li>
+                <li class="nav-item"><a href="#" class="nav-link fs-2"><i class="bi-bookmark"></i> saved</a></li>
             </ul>
         </div>
     </div>

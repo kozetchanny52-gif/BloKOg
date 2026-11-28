@@ -8,6 +8,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", views.home, name="home"),
     path("posts/", include("post.urls")),
+    path("users/",views.users,name="users"),
     path("about/", views.about, name="about"),
     path("profile/", views.profile, name="profile"),
     path("login/", views.login, name="login"),

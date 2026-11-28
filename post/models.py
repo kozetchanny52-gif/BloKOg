@@ -74,19 +74,7 @@ class Post(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            max_length = self._meta.get_field("slug").max_length
-            base_slug = slugify(self.title) or "post"
-            self.slug = base_slug[:max_length].rstrip("-") or "post"
-            suffix = 2
-
-            while type(self).objects.filter(slug=self.slug).exclude(pk=self.pk).exists():
-                suffix_text = f"-{suffix}"
-                self.slug = (
-                    f"{base_slug[:max_length - len(suffix_text)].rstrip('-')}"
-                    f"{suffix_text}"
-                )
-                suffix += 1
-
+            self.slug = slugify(self.title)
         super().save(*args, **kwargs)
 
 class Like(models.Model):
