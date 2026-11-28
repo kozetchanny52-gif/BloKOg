@@ -167,7 +167,7 @@
     text-transform: uppercase;
 }
 .hero-word-stack::after{
-    content: "Ã¢Å“Â¦";
+    content: "âœ¦";
     position: absolute;
     top: 0.9rem;
     right: -1.5rem;
