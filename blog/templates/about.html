@@ -1,0 +1,79 @@
+{% extends "root.html" %}
+{% load static %}
+
+{% block content %}
+<main class="about-page">
+    <section class="about-hero">
+        <img src="{% static 'blog/images/hero-background.png' %}"
+             alt=""
+             class="about-hero-image">
+        <div class="about-hero-overlay"></div>
+        <div class="about-hero-content">
+            <span class="about-kicker"><i class="bi bi-stars"></i> About bloKOg</span>
+            <h1>Stories that inform.<br><em>Ideas that inspire.</em></h1>
+            <p>
+                bloKOg is a place for curious minds to share knowledge,
+                tell meaningful stories, and discover new perspectives.
+            </p>
+        </div>
+    </section>
+
+    <section class="about-story container-fluid">
+        <div class="about-story-copy">
+            <span class="about-section-label">Our story</span>
+            <h2>A community built around thoughtful words.</h2>
+            <p>
+                We created bloKOg for people who believe that every experience,
+                lesson, and idea deserves a space to be shared. Whether you are
+                writing about something you love or learning from someone new,
+                there is always a place for your voice here.
+            </p>
+            <p>
+                Our goal is to make publishing feel approachable while keeping
+                the focus where it belongs: on original ideas and genuine
+                conversations.
+            </p>
+            <a href="{% url 'posts' %}" class="about-cta">
+                Explore the stories <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        <div class="about-story-art">
+            <div class="about-art-frame">
+                <img src="{% static 'blog/images/blog_texts.png' %}"
+                     alt="Writing on the bloKOg platform">
+            </div>
+            <div class="about-art-note">
+                <span>Read</span>
+                <strong>·</strong>
+                <span>Write</span>
+                <strong>·</strong>
+                <span>Connect</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="about-values">
+        <div class="about-values-heading">
+            <span class="about-section-label">What we believe</span>
+            <h2>Good blogs begin with good intentions.</h2>
+        </div>
+        <div class="about-value-grid">
+            <article class="about-value-card">
+                <span class="about-value-icon"><i class="bi bi-lightbulb"></i></span>
+                <h3>Curiosity first</h3>
+                <p>We welcome fresh questions, unexpected interests, and ideas worth exploring.</p>
+            </article>
+            <article class="about-value-card">
+                <span class="about-value-icon"><i class="bi bi-people"></i></span>
+                <h3>Community matters</h3>
+                <p>Every post is a chance to learn from another voice and contribute to the conversation.</p>
+            </article>
+            <article class="about-value-card">
+                <span class="about-value-icon"><i class="bi bi-pencil-square"></i></span>
+                <h3>Keep it authentic</h3>
+                <p>Clear, honest writing is more valuable than noise. Your perspective makes it unique.</p>
+            </article>
+        </div>
+    </section>
+</main>
+{% endblock %}

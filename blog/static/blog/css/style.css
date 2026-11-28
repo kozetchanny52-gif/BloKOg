@@ -2,6 +2,8 @@
     padding:0.7em 4.1em !important;
     align-items: center !important;
     background-color: rgb(141, 80, 0);
+    position: relative;
+    z-index: 1100;
 }
 .navbar-brand{
     font-size: 1.8rem !important;
@@ -165,7 +167,7 @@
     text-transform: uppercase;
 }
 .hero-word-stack::after{
-    content: "✦";
+    content: "âœ¦";
     position: absolute;
     top: 0.9rem;
     right: -1.5rem;
@@ -441,4 +443,187 @@
 }
 .list-group-item-action:active{
     background-color: rgb(132, 76, 3) !important;
+}
+
+.about-page{
+    min-height: calc(100vh - 72px);
+    background: rgb(249, 231, 211);
+    color: rgb(54, 33, 3);
+}
+.about-hero{
+    position: relative;
+    min-height: 420px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+.about-hero-image{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.about-hero-overlay{
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, rgba(54, 33, 3, 0.94) 0%, rgba(141, 80, 0, 0.78) 48%, rgba(54, 33, 3, 0.18) 100%);
+}
+.about-hero-content{
+    position: relative;
+    z-index: 1;
+    width: min(720px, 90%);
+    margin-left: clamp(2rem, 8vw, 8rem);
+    color: #fff;
+}
+.about-kicker,
+.about-section-label{
+    color: rgb(255, 123, 0);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+.about-hero h1{
+    margin: 1rem 0 1.25rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    line-height: 0.95;
+}
+.about-hero h1 em{
+    color: rgb(250, 180, 51);
+    font-weight: 400;
+}
+.about-hero p{
+    max-width: 580px;
+    margin: 0;
+    color: #fff1dc;
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    line-height: 1.8;
+}
+.about-story{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 0.8fr);
+    gap: clamp(2.5rem, 7vw, 7rem);
+    align-items: center;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 5.5rem 2rem;
+}
+.about-story-copy h2,
+.about-values-heading h2{
+    margin: 0.75rem 0 1.25rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 4vw, 3.4rem);
+    line-height: 1.08;
+}
+.about-story-copy p{
+    color: #6c5a4d;
+    line-height: 1.85;
+}
+.about-cta{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+    color: rgb(255, 115, 0);
+    font-weight: 800;
+    text-decoration: none;
+}
+.about-cta i{
+    transition: transform 180ms ease;
+}
+.about-cta:hover i{
+    transform: translateX(5px);
+}
+.about-story-art{
+    position: relative;
+}
+.about-art-frame{
+    padding: 12px;
+    background: rgb(228, 209, 0);
+    box-shadow: 18px 18px 0 rgb(141, 80, 0);
+    transform: rotate(2deg);
+}
+.about-art-frame img{
+    display: block;
+    width: 100%;
+    max-height: 340px;
+    object-fit: cover;
+}
+.about-art-note{
+    position: absolute;
+    right: -18px;
+    bottom: -48px;
+    padding: 0.8rem 1.1rem;
+    background: #fff;
+    color: rgb(141, 80, 0);
+    box-shadow: 0 8px 24px rgba(83, 45, 9, 0.14);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.about-art-note strong{
+    margin: 0 0.35rem;
+    color: rgb(255, 123, 0);
+}
+.about-values{
+    padding: 5rem clamp(2rem, 8vw, 8rem);
+    background: rgb(254, 234, 211);
+}
+.about-values-heading{
+    max-width: 680px;
+    margin-bottom: 2.5rem;
+}
+.about-value-grid{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+}
+.about-value-card{
+    min-height: 220px;
+    padding: 2rem;
+    border: 1px solid rgb(228, 209, 147);
+    background: rgba(249, 231, 211, 0.82);
+}
+.about-value-icon{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgb(255, 115, 0);
+    color: #fff;
+    font-size: 1.25rem;
+}
+.about-value-card h3{
+    margin: 1.25rem 0 0.6rem;
+    color: rgb(141, 80, 0);
+    font-family: Georgia, "Times New Roman", serif;
+}
+.about-value-card p{
+    margin: 0;
+    color: #715f51;
+    line-height: 1.7;
+}
+@media (max-width: 768px){
+    .about-hero{
+        min-height: 380px;
+    }
+    .about-hero-content{
+        margin: 0 auto;
+    }
+    .about-story{
+        grid-template-columns: 1fr;
+        padding: 4rem 1.25rem 5.5rem;
+    }
+    .about-value-grid{
+        grid-template-columns: 1fr;
+    }
+    .about-art-note{
+        right: 0;
+    }
 }
