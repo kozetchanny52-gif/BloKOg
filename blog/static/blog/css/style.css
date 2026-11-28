@@ -167,7 +167,7 @@
     text-transform: uppercase;
 }
 .hero-word-stack::after{
-    content: "âœ¦";
+    content: "Ã¢Å“Â¦";
     position: absolute;
     top: 0.9rem;
     right: -1.5rem;
@@ -626,4 +626,32 @@
     .about-art-note{
         right: 0;
     }
+}
+
+.Posts-page{
+    width: 100% !important;
+    padding:1rem 5.5rem !important;
+    height: 250dvh;
+    background-image:
+        radial-gradient(ellipse at 90% 30%, rgb(249, 214, 16), transparent 38%),
+        linear-gradient(400deg, #935800, #ff8801 30%, #9c5703 70%) !important;
+}
+.carousel-item img{
+   height: 28em !important;
+}
+.carousel-item img.post-author-avatar{
+    width: 40px !important;
+    height: 40px !important;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.carousel-control-prev ,.carousel-control-next{
+    z-index: 1000;
+}
+.carousel-control-prev span:first-child,.carousel-control-next span:first-child{
+    border-radius: 50%;
+    font-weight: bolder;
+    color: #232121 !important;
+    padding: 1.2rem !important;
 }

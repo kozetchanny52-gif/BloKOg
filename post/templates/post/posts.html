@@ -1,10 +1,64 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Posts</title>
-</head>
-<body>
-</body>
-</html>
+{% extends "root.html" %}
+{% load static %}
+{% block content %}
+<main class="Posts-page  text-center">
+    <div id="carouselExampleInterval" class="carousel slide rounded-4" data-bs-ride="carousel">
+        <div class="carousel-inner rounded-4">
+            <p class="position-absolute z-3 p-2 fs-5 text-white fw-bolder rounded-5" style="top: 50px;left: 47px;background-color: rgb(198, 89, 0);"><span class="bi-fire text-white"></span>Trending</p>
+            <div class="carousel-item active rounded-4" data-bs-interval="1000">
+                <div class="position-absolute w-100 h-100 d-flex justify-content-center aligns-items-center rounded-4" style="background-color: rgba(91, 43, 3, 0.788);">
+                    <div class="my-auto" style="font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;">
+                        <h1 class="text-white" style="font-size: 4rem;">Posts</h1>
+                        <p class="text-white fs-4">Explore Latest articles,stories,ideas</p>
+                    </div>
+                </div>
+                <img src="{% static 'blog/images/first_carousel_image.jpeg' %}" class="d-block w-100 rounded-4 object-fit-cover" alt="...">
+
+            </div>
+            {% for post in posts %}
+                <div class="carousel-item rounded-4" data-bs-interval="1000">
+                    <div class="position-absolute bottom-0 d-flex w-100  flex-column align-items-start justify-content-center  p-3" style="background-color: rgba(54, 56, 56, 0.454);">
+                        <div class="d-flex align-items-center gap-2">
+                            {% if post.author.profile.profile_picture %}
+                                <img src="{{ post.author.profile.profile_picture.url }}"  class="post-author-avatar rounded-circle flex-shrink-0" alt="">
+                            {% else %}
+                                <span class="rounded-circle bg-light text-muted d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                                        style="width: 30px; height: 30px;"
+                                        aria-label="Profile icon">
+                                    <i class="bi bi-person-fill" aria-hidden="true" style="color: orange"></i>
+                                </span>
+                            {% endif %}
+                            <p class="text-start m-0 text-light font-bold">{{ post.author }}</p>
+                        </div>
+                        <h1 class="text-light fw-bolder fs-1">{{ post.title }}</h1>
+                        <div class="d-flex align-items-center gap-3">
+                            <div>
+                                <span class="bi-hand-thumbs-up text-white fs-3">
+                                </span>
+                                <span class="bi-hand-thumbs-down text-white fs-3"></span>
+                            </div>
+                            <p class="text-light m-0">
+                                {% if post.days_ago == 0 %}
+                                   Today
+                                {% else %}
+                                    {{ post.days_ago }}d
+                                {% endif %}
+                            </p>
+                            <a href="" class="text-white text-decoration-none">Read more  <span class="bi-arrow-up-right"></span></a>
+                        </div>
+                    </div>
+                    <img src="{{ post.image.url }}" class="d-block w-100 rounded-4" alt="...">
+                </div>
+            {% endfor %}
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleInterval" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleInterval" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+</main>
+{% endblock %}
