@@ -4,9 +4,9 @@
 <main class="Posts-page  text-center">
     <div id="carouselExampleInterval" class="carousel slide rounded-4" data-bs-ride="carousel">
         <div class="carousel-inner rounded-4">
-            <p class="position-absolute z-3 p-2 fs-5 text-white fw-bolder rounded-5" style="top: 50px;left: 47px;background-color: rgb(198, 89, 0);"><span class="bi-fire text-white"></span>Trending</p>
+            <p class="position-absolute z-3 p-2 fs-5 text-white fw-bolder rounded-5" style="top: 50px;left: 47px;background-color: rgb(198, 89, 0);"><span class="bi bi-fire text-white"></span>Trending</p>
             <div class="carousel-item active rounded-4" data-bs-interval="1000">
-                <div class="position-absolute w-100 h-100 d-flex justify-content-center aligns-items-center rounded-4" style="background-color: rgba(91, 43, 3, 0.788);">
+                <div class="position-absolute w-100 h-100 d-flex justify-content-center aligns-items-center rounded-4" style="background-color: rgba(61, 27, 7, 0.788);">
                     <div class="my-auto" style="font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;">
                         <h1 class="text-white" style="font-size: 4rem;">Posts</h1>
                         <p class="text-white fs-4">Explore Latest articles,stories,ideas</p>
@@ -17,7 +17,7 @@
             </div>
             {% for post in posts %}
                 <div class="carousel-item rounded-4" data-bs-interval="1000">
-                    <div class="position-absolute bottom-0 d-flex w-100  flex-column align-items-start justify-content-center  p-3" style="background-color: rgba(54, 56, 56, 0.454);">
+                    <div class="position-absolute bottom-0 d-flex w-100  flex-column align-items-start justify-content-center  p-3" style="background-color: rgba(56, 58, 58, 0.454);">
                         <div class="d-flex align-items-center gap-2">
                             {% if post.author.profile.profile_picture %}
                                 <img src="{{ post.author.profile.profile_picture.url }}"  class="post-author-avatar rounded-circle flex-shrink-0" alt="">
@@ -32,19 +32,22 @@
                         </div>
                         <h1 class="text-light fw-bolder fs-1">{{ post.title }}</h1>
                         <div class="d-flex align-items-center gap-3">
-                            <div>
-                                <span class="bi-hand-thumbs-up text-white fs-3">
+                            <div class="d-flex gap-2 align-items-center">
+                                <span class="bi bi-hand-thumbs-up text-white fs-3">
                                 </span>
-                                <span class="bi-hand-thumbs-down text-white fs-3"></span>
+                                <span class="bi bi-hand-thumbs-down text-white fs-3"></span>
+                                <span class="bi bi-chat text-white fs-3"></span>
                             </div>
                             <p class="text-light m-0">
                                 {% if post.days_ago == 0 %}
                                    Today
+                                {% elif post.days_ago == 1 %}
+                                    Yesterday
                                 {% else %}
                                     {{ post.days_ago }}d
                                 {% endif %}
                             </p>
-                            <a href="" class="text-white text-decoration-none">Read more  <span class="bi-arrow-up-right"></span></a>
+                            <a href="" class="text-white text-decoration-none">Read more  <span class="bi bi-arrow-up-right"></span></a>
                         </div>
                     </div>
                     <img src="{{ post.image.url }}" class="d-block w-100 rounded-4" alt="...">
@@ -60,5 +63,73 @@
             <span class="visually-hidden">Next</span>
         </button>
     </div>
+    <div class="min-vh-100 p-4 rounded-4 d-block pe-3" style="background-color: rgb(252, 246, 240);">
+        <div class="w-100 d-flex align-items-center gap-5 mt-4">
+            <div class="dropdown">
+                <button class="btn btn-light dropdown-toggle border rounded-pill" type="button" id="dateFilterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span id="dateFilterLabel" class="bi-funnel">This week</span>
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="dateFilterDropdown">
+                    <li><button class="dropdown-item" type="button" data-date-filter-option><i class="bi bi-calendar-date me-2" aria-hidden="true"></i>All posts</button></li>
+                    <li><button class="dropdown-item" type="button" data-date-filter-option><i class="bi bi-calendar-date me-2" aria-hidden="true"></i>This week</button></li>
+                    <li><button class="dropdown-item" type="button" data-date-filter-option><i class="bi bi-calendar-month me-2" aria-hidden="true"></i>This month</button></li>
+                    <li><button class="dropdown-item" type="button" data-date-filter-option><i class="bi bi-calendar-date me-2" aria-hidden="true"></i>This year</button></li>
+                </ul>
+            </div>
+            <div class="Post-categories">
+                <ul class="nav nav-pills gap-2 flex-nowrap">
+                    <li class="nav-item rounded-circle ActiveCategory">All</li>
+                    <li class="nav-item">Technology</li>
+                    <li class="nav-item">Education</li>
+                    <li class="nav-item">Lifestyle</li>
+                    <li class="nav-item">Sport</li>
+                    <li class="nav-item">Entairnement</li>
+                </ul>
+            </div>
+            <div class="input-group align-items-center">
+                <span class="input-group-text">
+                    <i class="bi-search"></i>
+                </span>
+                <input class="form-control rounded-end-2" placeholder="Search post..." type="text" id="search-post">
+            </div> 
+        </div>
+        <div class="row row-cols-md-2 px-2 g-2  justify-content-between mt-4">
+        {% for post in all %}
+            <div class="Post-card card flex-row  border-0  p-0">
+                <img src="{{ post.image.url }}"  style="width: 145px !important;" class="rounded-start-2 h-100 object-fit-cover ratio-4x3" alt="">
+                <div class="card-body text-start fw-bolder p-3" style="padding: 0.32rem;">
+                    <h1 class="fs-5 fw-bold">{{ post.title }}</h1>
+                    <p class="fw-lighter text-secondary" style="font-size: 0.8rem;">{{ post.content }}</p>
+                    <a href="#" class="btn text-white rounded-5 mb-2" style="background-color: rgb(166, 71, 8) ;">Read more</a>
+                    <div class="card-footer p-0 mt-auto bg-body">
+                        <span class="fw-lighter small text-secondary">
+                            {% if post.days_ago == 0 %}
+                                   Today
+                            {% elif post.days_ago == 1 %}
+                                Yesterday
+                            {% else %}
+                                {{ post.days_ago }}d
+                            {% endif %}
+                            |
+                        </span>
+                         <span class="bi bi-hand-thumbs-up text-muted fs-6">
+                        </span>
+                        <span class="bi bi-hand-thumbs-down text-muted fs-6"></span>
+                        <span class="bi bi-chat text-muted fs-6"></span>
+                        <span class="float-end small text-muted fw-lighter">{{ post.author }}</span>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    </div>
+    
 </main>
+<script>
+    document.querySelectorAll("[data-date-filter-option]").forEach(function (option) {
+        option.addEventListener("click", function () {
+            document.getElementById("dateFilterLabel").textContent = option.textContent.trim();
+        });
+    });
+</script>
 {% endblock %}
