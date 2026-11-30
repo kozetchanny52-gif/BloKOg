@@ -29,6 +29,7 @@
                                 </span>
                             {% endif %}
                             <p class="text-start m-0 text-light font-bold">{{ post.author }}</p>
+                            <a class="m-0 fs-6 text-light text-decoration-none" href="#"><span class="bi-plus fs-6 fw-bolder"></span>Follow</a>
                         </div>
                         <h1 class="text-light fw-bolder fs-1">{{ post.title }}</h1>
                         <div class="d-flex align-items-center gap-3">
@@ -96,8 +97,10 @@
         <div class="row row-cols-md-2 px-2 g-2  justify-content-between mt-4">
         {% for post in all %}
             <div class="Post-card card flex-row  border-0  p-0">
+                <a href="#" class="position-absolute text-light" style="left: 120px;"><span class="bi-bookmark"></span></a>
                 <img src="{{ post.image.url }}"  style="width: 145px !important;" class="rounded-start-2 h-100 object-fit-cover ratio-4x3" alt="">
                 <div class="card-body text-start fw-bolder p-3" style="padding: 0.32rem;">
+                    <p style="font-family:Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;font-variant: small-caps;text-shadow: 0 0 8px rgb(228, 194, 0);color: rgb(255, 128, 0);" class="small">{{ post.topic }}</p>
                     <h1 class="fs-5 fw-bold">{{ post.title }}</h1>
                     <p class="fw-lighter text-secondary" style="font-size: 0.8rem;">{{ post.content }}</p>
                     <a href="#" class="btn text-white rounded-5 mb-2" style="background-color: rgb(166, 71, 8) ;">Read more</a>
@@ -107,8 +110,10 @@
                                    Today
                             {% elif post.days_ago == 1 %}
                                 Yesterday
-                            {% else %}
+                            {% elif post.days_ago <= 6 %}
                                 {{ post.days_ago }}d
+                            {% else %}
+                                {{ post.created_at|date:"F d,Y" }}
                             {% endif %}
                             |
                         </span>
@@ -116,7 +121,7 @@
                         </span>
                         <span class="bi bi-hand-thumbs-down text-muted fs-6"></span>
                         <span class="bi bi-chat text-muted fs-6"></span>
-                        <span class="float-end small text-muted fw-lighter">{{ post.author }}</span>
+                        <span class="float-end small text-black fw-lighter fst-italic">{{ post.author }}</span>
                     </div>
                 </div>
             </div>

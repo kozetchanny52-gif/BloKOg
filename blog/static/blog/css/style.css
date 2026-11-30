@@ -304,12 +304,9 @@
     justify-content: center;
     align-items: center;
 }
-
 .position-avatar{
     position: relative;
-    left: 33px;
-    width: 190px;
-    height: 190px;
+    margin-left: 230px;
     border-radius: 50%;
 }
 .profile-bio{
@@ -320,19 +317,19 @@
 }
 @media (min-width: 992px){
     .profile-name{
-        font-size: 1.9rem !important;
+        font-size: 1.6rem !important;
     }
     .profile-email{
-        font-size: 0.7rem;
-    }
-    .profile-location{
         font-size: 0.6rem;
     }
+    .profile-location{
+        font-size: 0.57rem;
+    }
     .profile-bio{
-        font-size: 0.9rem;
+        font-size: 0.8rem;
     }
     .profile-interests{
-        font-size: 0.9rem;
+        font-size: 0.8rem;
     }
 }
 
@@ -691,5 +688,6 @@
 }
 .Post-card{
     width: 500px !important;
+    background-color: #fefefc !important;
     box-shadow:0 0 3px rgb(190, 190, 190)  !important;
 }

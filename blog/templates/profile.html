@@ -10,17 +10,31 @@
     <link rel="stylesheet" href="{% static 'blog/css/style.css' %}">
 </head>
 <body style="background-color: rgb(255, 224, 184);">
-    <div class="d-flex justify-content-center m-auto rounded-2 p-2" style="gap: 3.4rem;background-image:linear-gradient(to right, rgb(171, 95, 20) 50%,rgb(240, 225, 149));width: 94%;margin: 9px auto !important;">
+    <div class="d-flex justify-content-center  rounded-2 p-4 gap-3" style="background-image: linear-gradient(to right, rgb(171, 95, 20) 50%,rgb(240, 225, 149));width: 94%;margin: 9px auto !important;">
         <div class="position-avatar">
             {% if profile_photo and profile_photo.name != "profile/default-profile.png" %}
                 <img src="{{ profile_photo.url }}"
-                    class="w-100 object-fit-cover rounded-circle border border-3 border-white"
+                    class="object-fit-cover  rounded-circle border border-3 border-white"
+                    style="width: 200px;"
                     alt="Profile image">
             {% else %}
                 <span class="profile-avatar-placeholder" aria-label="Profile icon">
                     <i class="bi bi-person-fill" aria-hidden="true" style="color: rgb(255, 94, 0)"></i>
                 </span>
             {% endif %}
+            <div class="d-flex justify-content-center gap-2">
+                <span class="bi-people-fill text-warning  fs-2">
+                    <span class="d-block fw-bolder" style="font-size: 0.65rem;">
+                        1.4K Followers
+                    </span>
+                </span>
+                <span class="bi-file-text-fill text-warning fs-2">
+                    <span class="d-block fw-bolder" style="font-size: 0.65rem;">
+                        200 Posts
+                    </span>
+                </span>
+                <span></span>
+            </div>
         </div>
         <div class="flex-grow-1 d-flex flex-wrap" style="line-height: 1.6;">
           <div>
@@ -30,7 +44,7 @@
             <p class="profile-bio fs-6 text-white fw-semibold">{{ bio }}</p>
             <p class="profile-interests badge border border-0 border-white bg-body" style="color: rgb(255, 111, 0);">{{ interest }}</p>
           </div>
-          <a href="{% url 'edit_profile' %}"  class="btn  ms-auto align-self-start mt-4 me-5 text-white fw-bolder" style="background-color: rgb(227, 104, 4);"><i class="bi-pencil"></i> Edit profile</a>
+          <a href="{% url 'edit_profile' %}"  class="btn  align-self-start mt-4 me-5 text-white fw-bolder" style="background-color: rgb(227, 104, 4);"><i class="bi-pencil"></i> Edit profile</a>
         </div>
     </div>
     <div class="card container" style="margin-top: 8px !important;background-color: rgb(102, 44, 5);" id="profile-container">
