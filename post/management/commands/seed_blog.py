@@ -7,141 +7,6 @@ from django.core.management.base import BaseCommand, CommandError
 from post.models import Post, Profile
 
 
-def build_article(title, category, introduction, focus_points):
-    paragraphs = [
-        title,
-        "",
-        "Introduction",
-        introduction,
-        (
-            f"This is a practical look at {title.lower()}. Rather than treating the subject "
-            "as a quick fix or a perfect routine, the aim is to understand the small choices "
-            "that shape the experience over time. Real life is rarely tidy: schedules change, "
-            "people have different needs, and good intentions can meet genuine constraints. "
-            "A useful approach makes room for those realities and still leaves space to make "
-            "progress."
-        ),
-        "",
-        "Begin with the situation you actually have",
-        (
-            f"Before making a plan, notice where {category} already appears in your day. "
-            "Think about what happens before a decision, what makes the next step easier, "
-            "and what tends to interrupt it. Specific observations are more useful than "
-            "judgments such as being disciplined or unmotivated. They show which parts of "
-            "the situation can be changed and which ones need to be accommodated. A short "
-            "note written at the end of the day can reveal patterns that are hard to see "
-            "while everything is happening."
-        ),
-        "",
-    ]
-
-    section_openers = [
-        "Start by describing it in a real, ordinary situation rather than an ideal version of the day.",
-        "It helps to separate what you can influence from what depends on timing, resources, or other people.",
-        "A small example is often more informative than a broad goal because it makes the next action visible.",
-        "Give this idea enough attention to notice both what is working and where friction begins.",
-    ]
-    section_followups = [
-        "Choose one modest experiment, decide when you will try it, and make the result easy to notice. The point is not to prove that a method works for everyone; it is to learn whether it fits your circumstances. If the first attempt feels awkward, write down what made it difficult before changing the whole plan.",
-        "Keep the surrounding circumstances in view. Time, energy, access, confidence, and support all affect what is realistic. A plan that ignores those details can look impressive on paper and fail in practice. Adjusting the size or timing of a step is not giving up; it is how a useful routine becomes sustainable.",
-        "After trying it, take a moment to review the result without turning one day into a verdict. Ask what felt clear, what took more effort than expected, and what you would change next time. This kind of reflection turns ordinary experience into useful information and helps the next decision feel less like guesswork.",
-        "When possible, explain the approach to another person or write it down in your own words. Doing so can expose assumptions and make the idea easier to repeat. Keep the notes brief and specific: what you tried, what happened, and what you want to test next. Over time, a few honest observations are more valuable than a perfect-looking plan.",
-    ]
-
-    for index, focus in enumerate(focus_points, start=1):
-        opener = section_openers[(index - 1) % len(section_openers)]
-        followup = section_followups[(index - 1) % len(section_followups)]
-        paragraphs.extend(
-            [
-                f"{index}. {focus}",
-                (
-                    f"{opener} When you consider {focus.lower()}, look for the specific "
-                    "moment when it matters: what you were trying to do, what information "
-                    "you had, and what options were available. That context keeps the idea "
-                    "grounded. It also makes room for different experiences, since a choice "
-                    "that helps one person may need to be adapted by someone with a different "
-                    "schedule, background, or set of responsibilities."
-                ),
-                (
-                    f"Put {focus.lower()} into practice by choosing one action small enough "
-                    "to repeat. Make the action concrete, give it a natural place in your "
-                    "routine, and decide what would count as a useful result. If it depends "
-                    "on another person, a device, or a particular setting, include that in "
-                    "the plan instead of hoping it will sort itself out. Clear expectations "
-                    "reduce unnecessary pressure and make it easier to learn from the attempt."
-                ),
-                followup,
-                "",
-            ]
-        )
-
-    paragraphs.extend(
-        [
-            "Turn the ideas into a workable plan",
-            (
-                "A plan is strongest when it is simple enough to remember and flexible "
-                "enough to survive an ordinary difficult day. Pick one or two of the ideas "
-                "above rather than trying to change everything at once. Decide what the "
-                "first step looks like, when you will review it, and what support would "
-                "make it easier. If a step repeatedly does not happen, treat that as "
-                "information about the plan, not proof that you lack commitment."
-            ),
-            (
-                "It can help to write down a short before-and-after note. Before you begin, "
-                "record what you expect and what might get in the way. Afterwards, note "
-                "what actually happened. This comparison helps separate a useful adjustment "
-                "from an assumption. Keep the process lightweight: a few honest sentences "
-                "are enough to spot a pattern without turning an everyday activity into "
-                "another demanding project."
-            ),
-            (
-                "Review progress over a period that makes sense for the subject. Some "
-                "changes are immediately noticeable; others only become clear after several "
-                "attempts. Look for signs such as less friction, better understanding, "
-                "greater confidence, or a stronger sense of connection. Not every result "
-                "needs to be measured with a number. The important thing is to decide in "
-                "advance what you will pay attention to and to be honest about what you find."
-            ),
-            "",
-            "Questions worth carrying forward",
-            (
-                f"What would a helpful version of {title.lower()} look like in your own "
-                "circumstances? Which part feels easiest to try, and which part would need "
-                "more support? What might you learn by making one small change and observing "
-                "the result? These questions are invitations to pay attention, not a test "
-                "with a single correct answer. Your own experience is an important part of "
-                "the evidence."
-            ),
-            (
-                "It is also worth asking whose perspective is missing from the conversation. "
-                "Listening to people with different experiences can reveal practical "
-                "barriers or possibilities that are easy to overlook. Keep that listening "
-                "curious and respectful. The goal is not to collect opinions that agree "
-                "with a preferred conclusion, but to understand the subject more clearly "
-                "and make choices with better context."
-            ),
-            "",
-            "A closing thought",
-            (
-                f"The ideas in this article are starting points for thinking about {title.lower()}, "
-                "not rules that everyone must follow. Choose what is useful, adapt it to "
-                "your life, and let go of anything that does not serve the goal. Meaningful "
-                "progress often looks ordinary while it is happening: a thoughtful question, "
-                "a small experiment, a conversation, or a decision to try again with a better "
-                "understanding of what you need."
-            ),
-            (
-                "Above all, stay open to learning. Notice the people and circumstances "
-                "around you, be willing to revise a first idea, and give consistent effort "
-                "time to add up. The most useful outcome is not a flawless routine or a "
-                "perfect answer. It is a clearer sense of what matters, a next step that "
-                "feels possible, and enough curiosity to keep exploring."
-            ),
-        ]
-    )
-    return "\n\n".join(paragraphs)
-
-
 class Command(BaseCommand):
     help = "Create ten demo users with profiles and ten demo posts."
 
@@ -162,106 +27,86 @@ class Command(BaseCommand):
         ]
 
         posts = [
-            ("Small Technology Habits That Save Time", "Digital habits", "technology", "Small habits can make a big difference in how we use technology. Here are practical ways to organise your digital life, remove distractions, and spend less time managing your tools.", [
-                "decide which notifications genuinely need your attention",
-                "create a simple and consistent system for naming files",
-                "group routine online tasks into a predictable time",
-                "use calendar reminders for commitments rather than every thought",
-                "review privacy and account settings before a problem appears",
-                "keep a short list of trusted tools instead of collecting apps",
-                "make backups part of a routine you already follow",
-                "set boundaries between focused work and casual browsing",
-            ]),
-            ("How to Learn Something Without Burning Out", "Study skills", "education", "Learning works best when curiosity leads the way. This post explores short study sessions, realistic goals, and simple ways to keep your attention fresh.", [
-                "turn a large learning goal into a question you can answer",
-                "choose a study session length that leaves room for focus",
-                "recall ideas from memory before rereading your notes",
-                "connect new information to examples you already understand",
-                "space practice across several days instead of cramming",
-                "notice confusion early and turn it into a specific question",
-                "ask for feedback that describes a next step",
-                "protect rest so that learning has time to settle",
-            ]),
-            ("A Calm Morning Routine for Busy People", "Morning routines", "lifestyle", "A good morning does not need a complicated checklist. Start with a few intentional choices that help you feel prepared and grounded.", [
-                "prepare one small thing the evening before",
-                "leave a little space between waking up and checking messages",
-                "choose a realistic first task instead of planning a perfect day",
-                "make water and breakfast easy to reach",
-                "use light movement to wake your body gently",
-                "allow the routine to change on unusually busy mornings",
-                "identify which morning decisions create the most stress",
-                "measure success by how the morning feels, not by a long checklist",
-            ]),
-            ("Why Local Sports Teams Matter", "Community sport", "sport", "Local teams bring neighbours together and give young athletes a place to belong. We look at the community, confidence, and joy behind local sport.", [
-                "create a welcoming place for young people to participate",
-                "build friendships across neighbourhoods and generations",
-                "teach cooperation through shared goals and responsibility",
-                "make access and affordability part of the conversation",
-                "recognise volunteers who keep teams running",
-                "celebrate effort as well as a match result",
-                "help athletes return from setbacks with support",
-                "connect teams with schools, families, and local spaces",
-            ]),
-            ("The Comfort of Rewatching a Favourite Film", "Film rewatching", "entertainment", "Returning to a favourite film can feel like catching up with an old friend. Familiar stories offer fresh details, memories, and a sense of comfort.", [
-                "notice how a familiar story changes with your own perspective",
-                "pay attention to background details you missed the first time",
-                "recognise the role that music plays in emotional memory",
-                "share a favourite scene and hear what someone else sees",
-                "consider how pacing makes a story feel reassuring",
-                "make room for comfort viewing without dismissing new work",
-                "connect a film to a memory or period in your life",
-                "explore what makes a story worth returning to",
-            ]),
-            ("Designing a Simpler Digital Workspace", "Digital workspace", "technology", "A focused digital workspace should make work easier, not more complicated. Learn how to reduce clutter, create clear folders, and choose useful shortcuts.", [
-                "keep active work visible and archive completed projects",
-                "choose folder names that make sense months later",
-                "reduce the number of places where new tasks can appear",
-                "pin only the tools that support regular work",
-                "make file search easier with consistent naming",
-                "separate reference material from current responsibilities",
-                "review the workspace when a project reaches a natural pause",
-                "make the setup comfortable for the way you actually work",
-            ]),
-            ("Five Questions to Ask Before Starting a Course", "Course selection", "education", "Choosing a course is easier when you know what you want to gain. These five questions can help you compare options and commit to a realistic plan.", [
-                "identify what you hope to be able to do afterwards",
-                "check whether the course assumes knowledge you do not have",
-                "compare the time commitment with your current responsibilities",
-                "find out how practice and feedback are provided",
-                "consider whether the teaching format suits your learning",
-                "look for clear examples of the skills you will develop",
-                "ask what support is available when you get stuck",
-                "decide how you will use the learning beyond the course",
-            ]),
-            ("Finding Creativity in Your Daily Walk", "Walking creativity", "lifestyle", "A daily walk is a simple way to reset your mind and notice details you might otherwise miss. It can also become a reliable source of creative ideas.", [
-                "notice small changes in a familiar route",
-                "collect sensory details without trying to turn each into an idea",
-                "let your attention move away from a screen for a while",
-                "keep a simple note for an image or phrase worth remembering",
-                "try a different route when curiosity calls for it",
-                "make the walk short enough to fit an ordinary day",
-                "use a pause in movement to think through a creative problem",
-                "return to your notes later and see what still feels interesting",
-            ]),
-            ("Building Confidence Through Consistent Training", "Training habits", "sport", "Confidence often grows from repeatable effort rather than dramatic breakthroughs. Consistency helps you measure progress and enjoy the process.", [
-                "set a training goal that is specific and achievable",
-                "build a warm-up that helps you arrive mentally as well as physically",
-                "increase challenge gradually instead of rushing progress",
-                "record effort and recovery alongside performance",
-                "adjust training when sleep, stress, or health changes",
-                "learn a technique through focused practice and feedback",
-                "recognise consistency even when progress is not immediately visible",
-                "make rest part of the plan rather than an afterthought",
-            ]),
-            ("Why Independent Stories Deserve a Wider Audience", "Indie storytelling", "entertainment", "Independent creators bring unusual voices and perspectives to art. Discovering their work can lead to surprising stories and memorable conversations.", [
-                "seek out voices beyond the most visible recommendations",
-                "notice how creative limits can lead to inventive choices",
-                "support creators through thoughtful sharing and discussion",
-                "consider the perspective a story brings into view",
-                "look for local screenings, readings, and community events",
-                "recommend work with context about why it mattered to you",
-                "make room for unfamiliar styles before deciding they are not for you",
-                "value conversation and discovery as part of the experience",
-            ]),
+            (
+                "Small Technology Habits That Save Time",
+                "Digital habits",
+                "technology",
+                "Most digital time is lost in small interruptions: a notification, a file that cannot be found, or a task scattered across several apps. Start by turning off alerts that do not need an immediate answer. Keep calls and messages from people who may need you, but let promotional updates wait until you choose to check them.\n\n"
+                "A simple file-naming rule can save more time than a new tool. Put the project name and a useful date near the beginning, then describe what the file contains. Use the same rule for a whole project so search works predictably. Give current work one obvious home and move completed material out of the way instead of reorganising everything every week.\n\n"
+                "Finally, make small routines do the remembering. Put appointments on a calendar, keep a short task list, and schedule backups for a time when your device is usually available. Review the system occasionally: if a tool creates more upkeep than value, remove it. The aim is not to automate every part of life; it is to spend less attention maintaining technology and more attention on the work that matters.",
+            ),
+            (
+                "How to Learn Something Without Burning Out",
+                "Study skills",
+                "education",
+                "Learning becomes exhausting when every session is a long attempt to force information into memory. A more sustainable approach is to decide on one small question before you begin. Read or watch enough to explore it, close the material, and explain what you remember in your own words. The gaps you notice are useful: they show what to revisit instead of making you repeat everything.\n\n"
+                "Short sessions work best when they have a clear finish. Try a focused block, take a genuine break, and return later rather than stretching one tired session indefinitely. Revisit important ideas over several days; a little space between attempts helps reveal what has actually stuck. Connect unfamiliar concepts to examples from your own experience, and write down questions while they are still specific.\n\n"
+                "Progress is not measured by hours spent at a desk. Sleep, movement, and time away from study help attention recover. If a plan repeatedly feels impossible, reduce its size and keep the habit alive. Ask a teacher or classmate for feedback on one concrete question. Curiosity lasts longer when study includes room to be confused, to rest, and to notice what you can now do that once felt difficult.",
+            ),
+            (
+                "A Calm Morning Routine for Busy People",
+                "Morning routines",
+                "lifestyle",
+                "A calmer morning does not require waking before everyone else or following a perfect checklist. It starts with noticing which decisions make your mornings feel rushed. If finding keys or packing a bag is the daily scramble, prepare those things the night before. If checking messages pulls you into other people’s priorities, give yourself a few quiet minutes before opening them.\n\n"
+                "Choose one or two anchors that fit your real schedule: a glass of water, breakfast, a stretch, or looking at the day’s first commitment. Keep each step easy to begin. A routine that takes five minutes and happens most days is more useful than an elaborate plan that works only when nothing goes wrong.\n\n"
+                "Busy mornings need a shorter version, not a reason to feel behind. Decide in advance what can be skipped when time is tight, and leave room for unexpected delays. Try the routine for a week and adjust the parts that create friction. The goal is not to control every hour; it is to begin with a little more steadiness and enough flexibility to meet the day as it comes.",
+            ),
+            (
+                "Why Local Sports Teams Matter",
+                "Community sport",
+                "sport",
+                "A local team can be the first place a young person feels they belong to something beyond school or home. Players learn how to communicate, share responsibility, and recover after a difficult match. Those lessons do not depend on winning. They grow from showing up, practising together, and having teammates who notice when someone is missing.\n\n"
+                "The community around a team matters just as much as the game. Coaches, volunteers, families, and local facilities make participation possible, often with limited time and money. Fees, equipment, transport, and accessible spaces can quietly exclude people who would benefit most. Clubs that ask families what gets in the way can make practical changes, such as lending equipment or coordinating rides.\n\n"
+                "Supporters can help by celebrating effort and improvement alongside results. A welcoming sideline makes it easier for beginners to keep trying and for experienced athletes to handle setbacks. Local sport is not only about producing elite players; it is about creating a regular place to move, build friendships, and contribute. When a team is open to more people, the whole neighbourhood gains a stronger connection.",
+            ),
+            (
+                "The Comfort of Rewatching a Favourite Film",
+                "Film rewatching",
+                "entertainment",
+                "Returning to a familiar film can feel comforting because you know where the story will take you. That predictability leaves room to notice different things: a quiet expression in the background, a line that lands differently now, or the music that signals a change before the characters say it aloud. The film has stayed the same; the viewer has not.\n\n"
+                "A rewatch can also turn into a small conversation. Ask a friend which scene they remember most, or compare what each of you notices about the ending. A story that once seemed simple may reveal a different character’s point of view. If the film connects to a particular time in your life, that memory becomes part of the viewing too.\n\n"
+                "Comfort viewing does not have to compete with discovering something new. Familiar stories can be a welcome pause, while a curious mood can lead to an unfamiliar director or genre. Pay attention to what draws you back: the atmosphere, the humour, a performance, or simply the chance to know what happens next. That answer can tell you as much about your present self as it does about the film.",
+            ),
+            (
+                "Designing a Simpler Digital Workspace",
+                "Digital workspace",
+                "technology",
+                "A useful digital workspace helps you find the next thing you need without demanding constant attention. Begin with the work you actually do: which files are active, where new tasks arrive, and which tools you open every day? Keep current projects easy to reach and move finished work into an archive with a clear name. A small structure that matches your habits is easier to maintain than a complicated system borrowed from someone else.\n\n"
+                "Choose conventions that make sense at a glance. A consistent folder pattern and descriptive file names reduce the need to remember where everything went. If tasks arrive through email, chat, and notes, decide which one place becomes the reliable list; the other sources can point back to it. Pin only frequently used tools so the important ones stay visible.\n\n"
+                "Set a brief review when a project ends or once a month. Delete duplicates, update shortcuts, and move stale work out of the active view. Resist reorganising for its own sake: every new folder and label has a small maintenance cost. The best workspace is not the neatest screenshot. It is the one that lets you begin focused work quickly and return to it after an interruption.",
+            ),
+            (
+                "Five Questions to Ask Before Starting a Course",
+                "Course selection",
+                "education",
+                "Before enrolling in a course, describe what you hope to do when it is finished. A clear outcome—building a small project, speaking with more confidence, or qualifying for a particular role—makes it easier to judge whether the syllabus fits. Compare the advertised topics with the actual assignments, and look for examples of the work students produce.\n\n"
+                "Check the practical details as carefully as the subject. How many hours does the course expect each week? Are lessons live or self-paced? What happens if you fall behind, and how quickly can you get help? Consider the full cost, including materials, software, travel, and the time you will need to set aside. A low fee is not a bargain if the format does not work for you.\n\n"
+                "Finally, ask how you will practise and receive feedback. Watching lessons can introduce ideas, but useful skills grow through trying, making mistakes, and improving. If possible, speak with someone who has taken the course and ask what surprised them. Choose the option that supports your goal and fits your life now—not the one with the most impressive promise.",
+            ),
+            (
+                "Finding Creativity in Your Daily Walk",
+                "Walking creativity",
+                "lifestyle",
+                "A walk can loosen a stuck idea because it changes what your attention has to work with. Instead of staring at the same screen, notice the small details along a familiar route: a shop changing its window, a tree coming into leaf, or the rhythm of footsteps on a different surface. You do not need to turn every observation into art. Letting the mind wander is part of the point.\n\n"
+                "If something catches your interest, save one short note or voice memo. A colour, a phrase on a sign, or a question can be enough to return to later. Keep the notes unfinished; collecting impressions is different from demanding an immediate result. On another day, combine two unrelated observations and see whether they suggest a scene, a sketch, or a new way to approach a problem.\n\n"
+                "Make the walk easy to repeat. It can be ten minutes around the block, a route through a park, or a few stops on the way home. Leave the phone in your pocket when it is safe to do so, and allow the route to change when curiosity points elsewhere. Creativity often begins with paying attention, and an ordinary walk offers plenty to notice.",
+            ),
+            (
+                "Building Confidence Through Consistent Training",
+                "Training habits",
+                "sport",
+                "Confidence in training grows when effort becomes something you can rely on, not something reserved for days when motivation is high. Pick a goal that describes an action you control: completing two practice sessions, learning a movement, or following a warm-up. Record what you did and how it felt, rather than judging every session by a personal best.\n\n"
+                "Progress usually comes from gradual changes. Increase distance, weight, speed, or complexity a little at a time, and give your body a chance to adapt. Rest is part of training, not a reward for exhausting yourself. Sleep, stress, illness, and other responsibilities affect how a session feels; adjusting the plan when circumstances change is a skill, not a failure.\n\n"
+                "Feedback can make effort more effective. Ask a coach or experienced partner to watch one specific part of your technique, then practise that adjustment before adding another. Look back after a few weeks and notice what has become easier, what still needs work, and whether the routine fits your life. Confidence built this way is grounded in evidence: you have kept showing up, learned from setbacks, and made progress you can recognise.",
+            ),
+            (
+                "Why Independent Stories Deserve a Wider Audience",
+                "Indie storytelling",
+                "entertainment",
+                "Independent stories often reach audiences without the advertising budgets or familiar names that dominate major releases. They may take creative risks, focus on a local experience, or tell a story from a perspective rarely given the centre of the frame. Finding them can take a little more effort, but that search often leads to work that feels unexpectedly personal.\n\n"
+                "Look beyond the most prominent recommendations. Local cinemas, libraries, small festivals, community radio, and independent bookshops can introduce artists whose work is not pushed by a large platform. When something stays with you, share a specific reason: a performance, an image, or an idea that changed how you saw the subject. A thoughtful recommendation helps the next person decide whether to give it a try.\n\n"
+                "Supporting a creator does not always mean buying everything they make. Attend a screening, borrow a book, leave a considered review, or join a conversation about the work. Respectful discussion can bring new readers and viewers without pretending every independent project is flawless. A wider audience gives more kinds of storytellers the chance to keep making work—and gives all of us more possibilities to discover.",
+            ),
         ]
 
         image_filenames = {
@@ -302,15 +147,13 @@ class Command(BaseCommand):
             profile.profile_picture.name = f"profile/{avatar_filename}"
             profile.save(update_fields=["profile_picture"])
 
-        for index, (title, topic, category, introduction, focus_points) in enumerate(posts):
+        for index, (title, topic, category, content) in enumerate(posts):
             user = User.objects.get(username=people[index][0])
             post, _ = Post.objects.update_or_create(
                 title=title,
                 defaults={
                     "topic": topic,
-                    "content": build_article(
-                        title, category, introduction, focus_points
-                    ),
+                    "content": content,
                     "category": category,
                     "status": "published",
                     "author": user,
@@ -322,11 +165,11 @@ class Command(BaseCommand):
                 raise CommandError(f"Missing demo post image: {image_path}")
             post.image.name = f"posts/{image_filename}"
             post.save(update_fields=["image"])
-            if len(post.content) < 5000 or not post.image:
+            if len(post.content.strip()) < 500 or not post.image:
                 raise CommandError(
-                    f"Post {post.title!r} must have at least 5,000 characters and an image."
+                    f"Post {post.title!r} must have meaningful content and an image."
                 )
 
         self.stdout.write(
-            self.style.SUCCESS("Seeded 10 demo users and verified 10 long-form posts with images.")
+            self.style.SUCCESS("Seeded 10 demo users and verified 10 posts with images.")
         )

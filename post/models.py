@@ -62,7 +62,7 @@ class Post(models.Model):
     topic=models.CharField(max_length=20,verbose_name="post_topic")
     slug = models.SlugField(unique=True, blank=True)
     content = models.TextField()
-    image = models.ImageField(upload_to="posts/", null=True)
+    image = models.ImageField(upload_to="posts/")
     category = models.CharField(max_length=13, choices=CATEGORY_CHOICES)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="draft")
     author = models.ForeignKey(
@@ -106,6 +106,25 @@ class Like(models.Model):
             models.UniqueConstraint(
                 fields=["user", "post"],
                 name="unique_user_post_like"
+            )
+        ]
+class Dislike(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="dislikes"
+    )
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name="dislikes"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "post"],
+                name="unique_user_post_dislike"
             )
         ]
 class Comment(models.Model):

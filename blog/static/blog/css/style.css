@@ -626,10 +626,10 @@
 }
 .Posts-page{
     width: 100% !important;
-    padding:1rem 5rem !important;
+    padding:1rem 4.5rem !important;
     min-height: 250dvh;
     background-image:
-        radial-gradient(ellipse at 90% 30%, rgb(249, 214, 16), transparent 38%),
+        radial-gradient(ellipse at 90% 30%, rgb(155, 67, 4), transparent 38%),
         linear-gradient(400deg, #935800, #ff8801 30%, #9c5703 70%) !important;
 }
 .carousel-item img{
@@ -690,4 +690,67 @@
     width: 500px !important;
     background-color: #fefefc !important;
     box-shadow:0 0 3px rgb(190, 190, 190)  !important;
+}
+.create-post{
+    background: url("../images/photo_no_text.png") !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-position-x:90px !important;
+    background-repeat: no-repeat !important;
+    box-shadow: 560px 0 20px rgb(254, 241, 233) inset !important;
+}
+.create-post-heading{
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0.6rem 0 1rem;
+    padding: 0.7rem 1rem 0.8rem 0.7rem;
+    border: 1px solid rgba(128, 51, 0, 0.2);
+    border-left: 4px solid #ff7300;
+    border-radius: 0.35rem 1rem 1rem 0.35rem;
+    background: linear-gradient(120deg, rgba(255, 248, 237, 0.96), rgba(255, 230, 200, 0.78));
+    box-shadow: 0 8px 20px rgba(92, 42, 12, 0.22);
+    color: #803300;
+    font: 700 clamp(1.65rem, 5vw, 2.25rem)/1.08 Georgia, 'Times New Roman', Times, serif;
+    letter-spacing: -0.035em;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.create-post-heading::after{
+    content: "";
+    position: absolute;
+    left: 4.1rem;
+    bottom: 0.35rem;
+    width: 3.5rem;
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff7300, #e4d100);
+}
+.create-post-heading i{
+    display: grid;
+    flex: 0 0 2.8rem;
+    height: 2.8rem;
+    place-items: center;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #ff8a19, #a44700);
+    box-shadow: 0 4px 10px rgba(128, 51, 0, 0.24);
+    color: #fff8ed;
+    font-size: 1.2rem;
+}
+.create-post input,
+.create-post select,
+.create-post textarea{
+    box-shadow: 0 0px 7px rgba(80, 80, 80, 0.3) !important;
+}
+.create-post form label{
+    color: rgb(255, 115, 0) !important;
+    font-weight: bolder;
+}
+.create-post button[type="submit"]{
+    color: white;  
+    padding: 0.5rem 1rem;
+    font-weight: bolder;
+    margin:1rem auto;
+    background-image: linear-gradient(to right, rgb(255, 115, 0) 74%, rgb(246, 223, 147));
+    transition: transform 150ms ease, box-shadow 150ms ease;
 }

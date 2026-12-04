@@ -34,9 +34,8 @@
                         <h1 class="text-light fw-bolder fs-1">{{ post.title }}</h1>
                         <div class="d-flex align-items-center gap-3">
                             <div class="d-flex gap-2 align-items-center">
-                                <span class="bi bi-hand-thumbs-up text-white fs-3">
-                                </span>
-                                <span class="bi bi-hand-thumbs-down text-white fs-3"></span>
+                                <span class="bi bi-hand-thumbs-up text-white fs-3">{{ post.like_count }}</span>
+                                <span class="bi bi-hand-thumbs-down text-white fs-3">{{ post.dislike_count }}</span>
                                 <span class="bi bi-chat text-white fs-3"></span>
                             </div>
                             <p class="text-light m-0">
@@ -48,7 +47,7 @@
                                     {{ post.days_ago }}d
                                 {% endif %}
                             </p>
-                            <a href="" class="text-white text-decoration-none">Read more  <span class="bi bi-arrow-up-right"></span></a>
+                            <a href="{% url 'post_detail' slug=post.slug %}" class="text-white text-decoration-none">Read more  <span class="bi bi-arrow-up-right"></span></a>
                         </div>
                     </div>
                     <img src="{{ post.image.url }}" class="d-block w-100 rounded-4" alt="...">
@@ -100,10 +99,10 @@
                 <a href="#" class="position-absolute text-light" style="left: 120px;"><span class="bi-bookmark"></span></a>
                 <img src="{{ post.image.url }}"  style="width: 145px !important;" class="rounded-start-2 h-100 object-fit-cover ratio-4x3" alt="">
                 <div class="card-body text-start fw-bolder p-3" style="padding: 0.32rem;">
-                    <p style="font-family:Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;font-variant: small-caps;text-shadow: 0 0 8px rgb(228, 194, 0);color: rgb(255, 128, 0);" class="small">{{ post.topic }}</p>
+                    <p style="font-family:Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;font-variant: small-caps;color: #8a3b08;" class="small rounded-pill fw-light">{{ post.topic }}</p>
                     <h1 class="fs-5 fw-bold">{{ post.title }}</h1>
                     <p class="fw-lighter text-secondary" style="font-size: 0.8rem;">{{ post.content }}</p>
-                    <a href="#" class="btn text-white rounded-5 mb-2" style="background-color: rgb(166, 71, 8) ;">Read more</a>
+                    <a href="{% url 'post_detail' slug=post.slug %}" class="btn text-white rounded-5 mb-2" style="background-color: rgb(166, 71, 8) ;">Read more</a>
                     <div class="card-footer p-0 mt-auto bg-body">
                         <span class="fw-lighter small text-secondary">
                             {% if post.days_ago == 0 %}
@@ -117,18 +116,17 @@
                             {% endif %}
                             |
                         </span>
-                         <span class="bi bi-hand-thumbs-up text-muted fs-6">
-                        </span>
-                        <span class="bi bi-hand-thumbs-down text-muted fs-6"></span>
+                        <span class="bi bi-hand-thumbs-up text-muted fs-6">{{ post.like_count }}</span>
+                        <span class="bi bi-hand-thumbs-down text-muted fs-6">{{ post.dislike_count }}</span>
                         <span class="bi bi-chat text-muted fs-6"></span>
                         <span class="float-end small text-black fw-lighter fst-italic">{{ post.author }}</span>
                     </div>
                 </div>
             </div>
         {% endfor %}
+        </div>
     </div>
-    </div>
-    
+    <a href="{% url 'create-post' %}" class="btn position-fixed bottom-50 fw-bolder border border-warning rounded-circle text-white fs-4" style="right: 10px; bottom: 350px;width: 52px; height: 50px; background-color: #b04900;box-shadow: 0 0 10px rgb(255, 238, 0);">+</a>
 </main>
 <script>
     document.querySelectorAll("[data-date-filter-option]").forEach(function (option) {
