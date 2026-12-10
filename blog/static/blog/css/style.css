@@ -687,9 +687,61 @@
     color: white !important;
 }
 .Post-card{
-    width: 500px !important;
+    width: 100% !important;
+    height: 250px;
     background-color: #fefefc !important;
     box-shadow:0 0 3px rgb(190, 190, 190)  !important;
+}
+.Post-card .card-body{
+    min-width: 0;
+}
+.Post-card-topic{
+    flex-shrink: 0;
+    height: 1.2em;
+    margin: 0 0 0.25rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.Post-card-title{
+    display: -webkit-box;
+    flex-shrink: 0;
+    height: 2.4em;
+    margin-bottom: 0.25rem;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+.Post-card-excerpt{
+    display: -webkit-box;
+    flex-shrink: 0;
+    height: 3em;
+    margin-bottom: 0.5rem;
+    overflow: hidden;
+    line-height: 1;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+.Post-card-read-more{
+    align-self: flex-start;
+    flex-shrink: 0;
+    margin-top: auto;
+    margin-bottom: 0.5rem;
+    width: 120px;
+}
+.Post-card-footer{
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.Post-card-author{
+    max-width: 32%;
+    margin-left: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .create-post{
     background: url("../images/photo_no_text.png") !important;
@@ -753,4 +805,24 @@
     margin:1rem auto;
     background-image: linear-gradient(to right, rgb(255, 115, 0) 74%, rgb(246, 223, 147));
     transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.btn-close{
+    color: white !important;
+    box-shadow: none !important;
+    
+}
+.btn-close:hover,
+.btn-close:focus{
+    box-shadow: none !important;
+    border: none !important;
+}
+.modal-body{
+    min-height: 50vh !important;
+    overflow-y: auto !important;
+}
+.modal-content{
+    background-color: rgb(254, 234, 211) !important;
+}
+.modal .input-group input{
+    border-radius: 3px !important;
 }

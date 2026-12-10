@@ -1,14 +1,18 @@
 from django.shortcuts import get_object_or_404, render, redirect
 from django.db.models import Count
+from django.contrib.auth.decorators import login_required
 from blog.forms import PostForm
-from .models import Post,Like,Dislike
+from .models import Post, Like, Dislike, Comment, Follow
 from django.utils import timezone
+
+from post import models
 
 def posts(request):
     all_posts = list(
         Post.objects.filter(status="published")
         .annotate(
             like_count=Count("likes", distinct=True),
+            comment_count=Count("comments", distinct=True),
             dislike_count=Count("dislikes", distinct=True),
         )
         .order_by("-created_at")
@@ -16,21 +20,41 @@ def posts(request):
     for post in all_posts:
         post.days_ago=(timezone.now()-post.created_at).days
         post.content=post.content[0:150]+"......"
+        post.is_following = (
+            request.user.is_authenticated
+            and Follow.objects.filter(follower=request.user, following=post.author).exists()
+        )
     posts = all_posts[:4]
     return render(request, "post/posts.html",{"posts":posts,"all":all_posts})
 
 
 def post(request, slug):
+    comments = list(
+        Comment.objects.filter(post__slug=slug).order_by("-created_at")
+    )
+    for comment in comments:
+        comment.days_ago = (timezone.now() - comment.created_at).days
     post = get_object_or_404(
         Post.objects.annotate(
             like_count=Count("likes", distinct=True),
             dislike_count=Count("dislikes", distinct=True),
+            comment_count=Count("comments", distinct=True),
         ),
         slug=slug,
     )
-    return render(request, "post/post.html", {"post": post})
-
-
+    is_following = (
+        request.user.is_authenticated
+        and Follow.objects.filter(
+            follower=request.user,
+            following=post.author,
+        ).exists()
+    )
+    return render(
+        request,
+        "post/post.html",
+        {"post": post, "comments": comments, "is_following": is_following},
+    )
+@login_required(login_url="login")
 def create_post(request):
     if request.method == "POST":
         form = PostForm(request.POST, request.FILES)
@@ -42,6 +66,7 @@ def create_post(request):
     else:
         form = PostForm()
     return render(request, "post/create-post.html", {"form": form})
+@login_required(login_url="login")
 def like_post(request, post_id):
     post = get_object_or_404(Post, id=post_id)
     user = request.user
@@ -52,7 +77,7 @@ def like_post(request, post_id):
         Like.objects.create(user=user, post=post)
     return redirect("post_detail", slug=post.slug)
 
-
+@login_required(login_url="login")
 def dislike_post(request, post_id):
     post = get_object_or_404(Post, id=post_id)
     user = request.user
@@ -61,4 +86,26 @@ def dislike_post(request, post_id):
         Dislike.objects.filter(user=user, post=post).delete()
     else:
         Dislike.objects.create(user=user, post=post)
+    return redirect("post_detail", slug=post.slug)
+@login_required(login_url="login")
+def add_comment(request, post_id):
+    post = get_object_or_404(Post, id=post_id)
+
+    if request.method == "POST":
+        content = request.POST.get("content", "").strip()
+        if content:
+            Comment.objects.create(content=content, user=request.user, post=post)
+    return redirect("post_detail", slug=post.slug)
+@login_required(login_url="login")
+def follow(request, post_id):
+    post = get_object_or_404(Post, id=post_id)
+    if post.author != request.user:
+        relation = Follow.objects.filter(
+            follower=request.user,
+            following=post.author,
+        )
+        if relation.exists():
+            relation.delete()
+        else:
+            Follow.objects.create(follower=request.user, following=post.author)
     return redirect("post_detail", slug=post.slug)
