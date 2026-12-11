@@ -1,12 +1,15 @@
-from django.shortcuts import get_object_or_404, render, redirect
+from django.shortcuts import get_object_or_404, render,redirect
 from django.db.models import Count
+from django.http import HttpResponseNotFound
 from django.contrib.auth.decorators import login_required
 from blog.forms import PostForm
 from .models import Post, Like, Dislike, Comment, Follow
 from django.utils import timezone
-
 from post import models
-
+from .serializers import PostSerializer
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from rest_framework import status
 def posts(request):
     all_posts = list(
         Post.objects.filter(status="published")
@@ -109,3 +112,19 @@ def follow(request, post_id):
         else:
             Follow.objects.create(follower=request.user, following=post.author)
     return redirect("post_detail", slug=post.slug)
+def search_post(request):
+    query=request.GET.get("searched_post")
+    if not query:
+        return redirect("posts")
+    searched_post=Post.objects.filter(title__iexact=query).first()
+    if searched_post is None:
+        return redirect("posts")
+    return redirect("post_detail", slug=searched_post.slug)
+@api_view(["GET"])
+def JsonPosts(request):
+    if request.method == "GET":
+        posts=Post.objects.all()
+        serializer=PostSerializer(posts,many=True)
+        return Response(serializer.data,status=status.HTTP_200_OK)
+    else:
+        return Response({"error":"Method not allowed"},status=status.HTTP_405_METHOD_NOT_ALLOWED)

@@ -19,7 +19,7 @@ def home(request):
 
 
 def users(request):
-    return render(request, "users_directory.html")
+    return render(request, "users.html")
 
 def about(request):
     return render(request, "about.html")

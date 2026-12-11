@@ -89,12 +89,19 @@
                     <li class="nav-item">Entairnement</li>
                 </ul>
             </div>
-            <div class="input-group align-items-center">
-                <span class="input-group-text">
-                    <i class="bi-search"></i>
-                </span>
-                <input class="form-control rounded-end-2" placeholder="Search post..." type="text" id="search-post">
-            </div> 
+            <form action="{% url 'search_post' %}" method="GET">
+                {% csrf_token %}
+                <div class="input-group align-items-center position-relative">
+                    <button type="submit" class="border-0 p-0">
+                        <span class="input-group-text">
+                            <i class="bi-search"></i>
+                        </span>
+                    </button>
+                    <input class="form-control rounded-end-2" placeholder="Search post..." type="text" id="search-post" name="searched_post">
+                    <div class="collapse position-absolute top-100" style="width: 350px; max-height: 300px; overflow-y: auto; z-index: 1050; background: white; border-radius: 7px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);">
+                    </div>
+                </div>
+            </form>
         </div>
         <div class="row row-cols-md-2 px-3 g-2  justify-content-between mt-4">
         {% for post in all %}
@@ -134,10 +141,68 @@
     <a href="{% url 'create-post' %}" class="btn position-fixed bottom-50 fw-bolder border border-warning rounded-circle text-white fs-4" style="right: 10px; bottom: 350px;width: 52px; height: 50px; background-color: #b04900;box-shadow: 0 0 10px rgb(255, 238, 0);">+</a>
 </main>
 <script>
+    let posts=[]
+    const collapse_element=document.querySelector(".input-group .collapse")
+    const search_post=document.getElementById("search-post")
+    const search_form=search_post.closest("form")
+    const post_detail_url_template="{% url 'post_detail' slug='post-slug-placeholder' %}"
     document.querySelectorAll("[data-date-filter-option]").forEach(function (option) {
         option.addEventListener("click", function () {
             document.getElementById("dateFilterLabel").textContent = option.textContent.trim();
         });
     });
+    async function getPosts() {
+        try{
+            const response = await fetch("{% url 'json_posts' %}");
+            if(!response.ok){
+                throw new Error("could not load posts")
+            }
+            const loaded_posts = await response.json();
+            posts=loaded_posts
+        }catch(error){
+            console.log(error)
+        }
+        
+    }
+    
+    getPosts();
+    search_post.addEventListener("input",()=>{
+       const searched_post=search_post.value.trim().toLowerCase();
+       collapse_element.innerHTML=""
+
+       if (!searched_post) {
+           collapse_element.classList.remove("show")
+           return
+       }
+
+       const matches=posts.filter((post)=>
+           post.title.toLowerCase().startsWith(searched_post)
+       )
+
+       matches.forEach((post)=>{
+           const suggestion=document.createElement("button")
+           suggestion.className="d-block btn text-decoration-none text-dark bg-white  small w-100 text-start rounded-0 px-3 py-2"
+           suggestion.type="button"
+           suggestion.style.fontSize="0.9rem"
+           suggestion.textContent=post.title
+           //suggestion.href=post_detail_url_template.replace("post-slug-placeholder", encodeURIComponent(post.slug))
+           suggestion.addEventListener("click",()=>{
+            search_post.value=suggestion.textContent
+           })
+           collapse_element.appendChild(suggestion)
+
+       })
+
+       if (matches.length) {
+           collapse_element.classList.add("show")
+       } else {
+           collapse_element.classList.remove("show")
+       }
+    })
+
+    search_post.addEventListener("blur",()=>{
+        window.setTimeout(()=>collapse_element.classList.remove("show"), 150)
+    })
+
 </script>
 {% endblock %}

@@ -11,4 +11,6 @@ urlpatterns = [
     path("post/<int:post_id>/follow/", views.follow, name="follow"),
     path("post/<int:post_id>/follow-from-carousel/", views.follow, name="follow-from-carousel"),
     path("post/<int:post_id>/add_comment/", views.add_comment, name="add_comment"),
+    path("search_post/",views.search_post,name="search_post"),
+    path("api/posts/", views.JsonPosts, name="json_posts"),
 ]
