@@ -59,7 +59,7 @@ class Post(models.Model):
         ("entertainment", "Entertainment"),
     ]
     title = models.CharField(max_length=200, verbose_name="Title")
-    topic=models.CharField(max_length=20,verbose_name="post_topic")
+    topic=models.CharField(max_length=50,verbose_name="post_topic")
     slug = models.SlugField(unique=True, blank=True)
     content = models.TextField()
     image = models.ImageField(upload_to="posts/")
@@ -148,7 +148,7 @@ class Follow(models.Model):
     follower = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        related_name="following"
+        related_name="followings"
     )
     following = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -162,5 +162,20 @@ class Follow(models.Model):
             models.UniqueConstraint(
                 fields=["follower", "following"],
                 name="unique_follower_following"
+            )
+        ]
+class Bookmark(models.Model):
+    user = models.ForeignKey(
+            settings.AUTH_USER_MODEL,
+            on_delete=models.CASCADE,
+            related_name="bookmark"
+        )
+    post=models.ForeignKey(Post,on_delete=models.CASCADE,related_name="bookmark")
+    created_at = models.DateTimeField(auto_now_add=True)
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "post"],
+                name="unique_user_post_bookmark"
             )
         ]

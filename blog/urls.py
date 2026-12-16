@@ -3,7 +3,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 from . import views
-
+from post.views import create_post as create_post_view
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", views.home, name="home"),
@@ -16,6 +16,7 @@ urlpatterns = [
     path("register/", views.register, name="register"),
     path("create-profile",views.create_profile,name="create_profile"),
     path("edit-profile/", views.edit_profile, name="edit_profile"),
+    path("create-post/", create_post_view, name="create-post"),
 ]
 
 if settings.DEBUG:

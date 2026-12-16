@@ -1,9 +1,11 @@
 from django.shortcuts import get_object_or_404, render,redirect
 from django.db.models import Count
-from django.http import HttpResponseNotFound
+from django.http import HttpResponseNotFound, JsonResponse
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.views.decorators.http import require_POST
 from blog.forms import PostForm
-from .models import Post, Like, Dislike, Comment, Follow
+from .models import Post, Like, Dislike, Comment, Follow,Bookmark
 from django.utils import timezone
 from post import models
 from .serializers import PostSerializer
@@ -27,6 +29,7 @@ def posts(request):
             request.user.is_authenticated
             and Follow.objects.filter(follower=request.user, following=post.author).exists()
         )
+        post.is_bookmark=(request.user.is_authenticated and Bookmark.objects.filter(user=request.user,post=post).exists())
     posts = all_posts[:4]
     return render(request, "post/posts.html",{"posts":posts,"all":all_posts})
 
@@ -52,44 +55,80 @@ def post(request, slug):
             following=post.author,
         ).exists()
     )
+    is_liked = (
+        request.user.is_authenticated
+        and Like.objects.filter(user=request.user, post=post).exists()
+    )
+    is_disliked = (
+        request.user.is_authenticated
+        and Dislike.objects.filter(user=request.user, post=post).exists()
+    )
+    is_bookmark = (
+        request.user.is_authenticated
+        and Bookmark.objects.filter(user=request.user, post=post).exists()
+    )
     return render(
         request,
         "post/post.html",
-        {"post": post, "comments": comments, "is_following": is_following},
+        {
+            "post": post,
+            "comments": comments,
+            "is_following": is_following,
+            "is_liked": is_liked,
+            "is_disliked": is_disliked,
+            "is_bookmark": is_bookmark,
+        },
     )
-@login_required(login_url="login")
 def create_post(request):
     if request.method == "POST":
+        if not request.user.is_authenticated:
+            return redirect("login")
         form = PostForm(request.POST, request.FILES)
         if form.is_valid():
             post = form.save(commit=False)
             post.author = request.user
+            post.status = "published"
             post.save()
-            return redirect("post_detail", slug=post.slug)
+            messages.success(request, "Post created successfully")
+            return redirect("create-post")
     else:
         form = PostForm()
     return render(request, "post/create-post.html", {"form": form})
 @login_required(login_url="login")
+@require_POST
 def like_post(request, post_id):
     post = get_object_or_404(Post, id=post_id)
     user = request.user
 
-    if Like.objects.filter(user=user, post=post).exists():
+    liked = Like.objects.filter(user=user, post=post).exists()
+    if liked:
         Like.objects.filter(user=user, post=post).delete()
     else:
         Like.objects.create(user=user, post=post)
-    return redirect("post_detail", slug=post.slug)
+    return JsonResponse(
+        {
+            "active": not liked,
+            "count": Like.objects.filter(post=post).count(),
+        }
+    )
 
 @login_required(login_url="login")
+@require_POST
 def dislike_post(request, post_id):
     post = get_object_or_404(Post, id=post_id)
     user = request.user
 
-    if Dislike.objects.filter(user=user, post=post).exists():
+    disliked = Dislike.objects.filter(user=user, post=post).exists()
+    if disliked:
         Dislike.objects.filter(user=user, post=post).delete()
     else:
         Dislike.objects.create(user=user, post=post)
-    return redirect("post_detail", slug=post.slug)
+    return JsonResponse(
+        {
+            "active": not disliked,
+            "count": Dislike.objects.filter(post=post).count(),
+        }
+    )
 @login_required(login_url="login")
 def add_comment(request, post_id):
     post = get_object_or_404(Post, id=post_id)
@@ -99,6 +138,19 @@ def add_comment(request, post_id):
         if content:
             Comment.objects.create(content=content, user=request.user, post=post)
     return redirect("post_detail", slug=post.slug)
+@login_required(login_url="login")
+@require_POST
+def add_bookmark(request,post_id):
+    post=get_object_or_404(Post,id=post_id)
+    user=request.user
+    is_bookmark= Bookmark.objects.filter(user=user,post=post).exists()
+    if is_bookmark:
+        Bookmark.objects.filter(user=user,post=post).delete()
+    else:
+        Bookmark.objects.create(user=user,post=post)
+    return JsonResponse({"bookmarked": not is_bookmark})
+
+
 @login_required(login_url="login")
 def follow(request, post_id):
     post = get_object_or_404(Post, id=post_id)

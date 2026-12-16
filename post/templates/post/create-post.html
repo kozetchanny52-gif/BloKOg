@@ -12,16 +12,17 @@
 </head>
 <body>
     <div class="create-post container ps-5 pt-3 h-100">
-        <div class="m" style="width: 400px;">
+        <div class="create-post-layout">
+        <div class="create-post-form-panel" style="width: 400px;">
             <h1 class="create-post-heading">
                 <i class="bi bi-chat-heart-fill" aria-hidden="true"></i>
                 <span>what's on your mind?</span>
             </h1>
             <p class="m-0 text-secondary text-center" style="font-size: 0.7rem;">fill in the details to create your own post</p>
-            <form method="POST" enctype="multipart/form-data" class="d-flex flex-column">
+            <form id="create-post-form" method="POST" enctype="multipart/form-data" autocomplete="off" class="d-flex flex-column">
                 {% csrf_token %}
                 {% if form.non_field_errors %}
-                    <div class="alert alert-danger py-2" role="alert">
+                    <div class="alert alert-danger py-2 mt-1" role="alert">
                         {{ form.non_field_errors }}
                     </div>
                 {% endif %}
@@ -29,27 +30,33 @@
                     <label for="{{ form.title.id_for_label }}" class="form-label text-light">Title</label>
                     <input type="text" class="form-control rounded-pill{% if form.title.errors %} is-invalid{% endif %}" id="{{ form.title.id_for_label }}" name="title" value="{{ form.title.value|default:'' }}" placeholder="Enter post's title" required>
                     {% for error in form.title.errors %}
-                        <div class="invalid-feedback">{{ error }}</div>
+                        <div class="alert alert-danger py-2 mt-1" role="alert">
+                            {{ error }}
+                        </div>
                     {% endfor %}
                 </div>
                 <div class="mb-3">
                     <label for="{{ form.content.id_for_label }}" class="form-label text-light">Content</label>
                     <textarea class="form-control  rounded-2{% if form.content.errors %} is-invalid{% endif %}" id="{{ form.content.id_for_label }}" name="content" rows="5" placeholder="Enter post's content" required>{{ form.content.value|default:'' }}</textarea>
                     {% for error in form.content.errors %}
-                        <div class="invalid-feedback">{{ error }}</div>
+                        <div class="alert alert-danger py-2 mt-1" role="alert">
+                            {{ error }}
+                        </div>
                     {% endfor %}
                 </div>
                 <div class="mb-3">
                     <label for="{{ form.topic.id_for_label }}" class="form-label text-light">Topic</label>
                     <input type="text" class="form-control rounded-pill{% if form.topic.errors %} is-invalid{% endif %}" id="{{ form.topic.id_for_label }}" name="topic" value="{{ form.topic.value|default:'' }}" placeholder="Enter post's topic" required>
                     {% for error in form.topic.errors %}
-                        <div class="invalid-feedback">{{ error }}</div>
+                        <div class="alert alert-danger py-2 mt-1" role="alert">
+                            {{ error }}
+                        </div>
                     {% endfor %}
                 </div>
                 <div class="mb-3">
                     <label for="{{ form.category.id_for_label }}" class="form-label text-light">Category</label>
                     <select class="form-select form-control rounded-pill{% if form.category.errors %} is-invalid{% endif %}" id="{{ form.category.id_for_label }}" name="category" required>
-                        <option value="" disabled selected>Select a category</option>
+                        <option value="" selected>Select a category</option>
                         {% for value,label in form.category.field.choices %}
                             {% if value %}
                                 <option value="{{ value }}" {% if form.category.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
@@ -57,20 +64,52 @@
                         {% endfor %}
                     </select>
                     {% for error in form.category.errors %}
-                        <div class="invalid-feedback">{{ error }}</div>
+                        <div class="alert alert-danger py-2 mt-1" role="alert">
+                            {{ error }}
+                        </div>
                     {% endfor %}
                 </div>
                 <div class="mb-3">
                     <label for="{{ form.image.id_for_label }}"  class="form-label text-light">Image</label>
                     <input type="file" class="form-control text-white rounded-2{% if form.image.errors %} is-invalid{% endif %}" id="{{ form.image.id_for_label }}" style="background-color: rgb(191, 82, 4);" name="image">
                     {% for error in form.image.errors %}
-                        <div class="invalid-feedback">{{ error }}</div>
+                        <div class="alert alert-danger py-2 mt-1" role="alert">
+                            {{ error }}
+                        </div>
                     {% endfor %}
                 </div>
-                <button type="submit" class="btn rounded-pill fs-6 m-auto">Create post</button>
+                <button type="submit" class="btn login-submit  text-white fw-bolder p-2 rounded-pill m-auto" style="width: 150px;">Create post</button>
             </form>
         </div>
+        <aside class="create-post-decoration" aria-hidden="true">
+            <div class="create-post-paper-stack">
+                <div class="create-post-paper create-post-paper-back"></div>
+                <div class="create-post-paper create-post-paper-middle"></div>
+            </div>
+        </aside>
+        </div>
+        {% if messages %}
+            <div class="create-post-success-popup" role="status" aria-live="polite">
+                {% for message in messages %}
+                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                    <span>{{ message }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const createPostForm = document.getElementById("create-post-form");
+        if (createPostForm) {
+            createPostForm.reset();
+            window.addEventListener("pageshow", () => createPostForm.reset());
+        }
+        const successPopup = document.querySelector(".create-post-success-popup");
+        if (successPopup) {
+            window.setTimeout(() => {
+                successPopup.classList.add("is-hidden");
+            }, 3500);
+        }
+    </script>
 </body>
 </html>

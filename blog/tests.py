@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from post.models import Dislike, Like, Post, Profile
+from post.models import Bookmark, Dislike, Like, Post, Profile
 
 
 class AuthenticationViewTests(TestCase):
@@ -147,6 +147,25 @@ class AuthenticationViewTests(TestCase):
             'src="/media/profile/Screenshot_2026-10-29_153224.png"',
         )
 
+    def test_profile_displays_saved_posts_with_bookmark_toggle(self):
+        Profile.objects.create(user=self.user, display_name="Reader")
+        post = Post.objects.create(
+            title="A saved blog post",
+            topic="news",
+            content="Saved post content",
+            category="technology",
+            author=self.user,
+        )
+        Bookmark.objects.create(user=self.user, post=post)
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("profile"))
+
+        self.assertContains(response, "A saved blog post")
+        self.assertContains(response, 'aria-label="Remove bookmark"')
+        self.assertContains(response, "bi-bookmark-fill is-bookmark-fill")
+        self.assertContains(response, reverse("add_bookmark", args=[post.pk]))
+
     def test_edit_profile_displays_existing_profile_values(self):
         Profile.objects.create(
             user=self.user,
@@ -237,22 +256,89 @@ class PostSlugTests(TestCase):
         self.assertContains(detail_response, 'aria-label="Like post (1)"')
         self.assertContains(detail_response, 'aria-label="Dislike post (1)"')
 
-    def test_disliking_does_not_change_the_users_like(self):
+    def test_like_post_toggles_like_and_count(self):
+        post = self.create_post("A Django Blog Post")
+        self.client.force_login(self.user)
+        url = reverse("like_post", kwargs={"post_id": post.pk})
+
+        like_response = self.client.post(url)
+
+        self.assertEqual(like_response.status_code, 200)
+        self.assertEqual(like_response.json(), {"active": True, "count": 1})
+        self.assertTrue(Like.objects.filter(user=self.user, post=post).exists())
+
+        unlike_response = self.client.post(url)
+
+        self.assertEqual(unlike_response.status_code, 200)
+        self.assertEqual(unlike_response.json(), {"active": False, "count": 0})
+        self.assertFalse(Like.objects.filter(user=self.user, post=post).exists())
+
+    def test_dislike_post_toggles_without_changing_users_like(self):
         post = self.create_post("A Django Blog Post")
         Post.objects.filter(pk=post.pk).update(image="posts/test.jpg")
         Like.objects.create(user=self.user, post=post)
         self.client.force_login(self.user)
+        url = reverse("dislike_post", kwargs={"post_id": post.pk})
 
-        response = self.client.get(
-            reverse("dislike_post", kwargs={"post_id": post.pk})
-        )
+        dislike_response = self.client.post(url)
 
-        self.assertRedirects(
-            response,
-            reverse("post_detail", kwargs={"slug": post.slug}),
-        )
+        self.assertEqual(dislike_response.status_code, 200)
+        self.assertEqual(dislike_response.json(), {"active": True, "count": 1})
         self.assertTrue(Like.objects.filter(user=self.user, post=post).exists())
         self.assertTrue(Dislike.objects.filter(user=self.user, post=post).exists())
+
+        undislike_response = self.client.post(url)
+
+        self.assertEqual(undislike_response.status_code, 200)
+        self.assertEqual(undislike_response.json(), {"active": False, "count": 0})
+        self.assertTrue(Like.objects.filter(user=self.user, post=post).exists())
+        self.assertFalse(Dislike.objects.filter(user=self.user, post=post).exists())
+
+    def test_bookmark_post_toggles_bookmark_state(self):
+        post = self.create_post("A Django Blog Post")
+        self.client.force_login(self.user)
+        url = reverse("add_bookmark", kwargs={"post_id": post.pk})
+
+        add_response = self.client.post(url)
+
+        self.assertEqual(add_response.status_code, 200)
+        self.assertEqual(add_response.json(), {"bookmarked": True})
+        self.assertTrue(Bookmark.objects.filter(user=self.user, post=post).exists())
+
+        remove_response = self.client.post(url)
+
+        self.assertEqual(remove_response.status_code, 200)
+        self.assertEqual(remove_response.json(), {"bookmarked": False})
+        self.assertFalse(Bookmark.objects.filter(user=self.user, post=post).exists())
+
+    def test_post_detail_bookmark_button_shows_current_state(self):
+        post = self.create_post("A Django Blog Post")
+        Post.objects.filter(pk=post.pk).update(image="posts/test.jpg")
+        self.client.force_login(self.user)
+        url = reverse("post_detail", kwargs={"slug": post.slug})
+
+        response = self.client.get(url)
+
+        self.assertContains(response, 'aria-label="Add bookmark"')
+        self.assertContains(response, 'aria-pressed="false"')
+
+        Bookmark.objects.create(user=self.user, post=post)
+        response = self.client.get(url)
+
+        self.assertContains(response, 'aria-label="Remove bookmark"')
+        self.assertContains(response, "bi-bookmark-fill is-bookmark-fill")
+        self.assertContains(response, 'aria-pressed="true"')
+
+    def test_bookmark_does_not_toggle_on_get(self):
+        post = self.create_post("A Django Blog Post")
+        self.client.force_login(self.user)
+
+        response = self.client.get(
+            reverse("add_bookmark", kwargs={"post_id": post.pk})
+        )
+
+        self.assertEqual(response.status_code, 405)
+        self.assertFalse(Bookmark.objects.filter(user=self.user, post=post).exists())
 
 
 class CreatePostFormTests(TestCase):

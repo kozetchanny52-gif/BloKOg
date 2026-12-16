@@ -41,12 +41,36 @@
             <p class="small" style="max-width:955px;line-height: 1.7;">{{ post.content }}</p>
         </div>
         <div class="d-flex flex-column position-fixed" style="right:45px;top:70%">
-            <a class="btn d-flex align-items-center gap-1" aria-label="Like post ({{ post.like_count }})" href="{% url 'like_post' post.id %}">
-                <span class="bi bi-hand-thumbs-up fs-4 p-1 position-relative" aria-hidden="true"><span class="position-absolute top-0 end-0 translate-middle-y small" style="font-size: 0.875rem;">{{ post.like_count }}</span></span>
-            </a>
-            <a class="btn d-flex align-items-center gap-1 position-relative" aria-label="Dislike post ({{ post.dislike_count }})" href="{% url 'dislike_post' post.id %}">
-                <span class="bi bi-hand-thumbs-down fs-4 p-1 position-relative" aria-hidden="true"><span class="position-absolute top-0 end-0 translate-middle-y" style="font-size: 0.875rem;">{{ post.dislike_count }}</span></span>
-            </a>
+            <form method="post" action="{% url 'add_bookmark' post.id %}" class="bookmark-form">
+                {% csrf_token %}
+                <button type="submit" class="btn d-flex align-items-center gap-1"
+                        aria-label="{% if is_bookmark %}Remove bookmark{% else %}Add bookmark{% endif %}"
+                        aria-pressed="{{ is_bookmark|yesno:'true,false' }}">
+                    <span class="{% if is_bookmark %}bi-bookmark-fill is-bookmark-fill{% else %}bi-bookmark{% endif %}" aria-hidden="true"></span>
+                </button>
+            </form>
+            <form method="post" action="{% url 'like_post' post.id %}" class="reaction-form">
+                {% csrf_token %}
+                <button type="submit" class="btn d-flex align-items-center gap-1"
+                        aria-label="Like post ({{ post.like_count }})"
+                        aria-pressed="{{ is_liked|yesno:'true,false' }}"
+                        data-reaction-label="Like">
+                    <span class="bi bi-hand-thumbs-up fs-4 p-1 position-relative{% if is_liked %} text-primary{% endif %}" aria-hidden="true">
+                        <span class="position-absolute top-0 end-0 translate-middle-y small text-body" style="font-size: 0.875rem;" data-reaction-count>{{ post.like_count }}</span>
+                    </span>
+                </button>
+            </form>
+            <form method="post" action="{% url 'dislike_post' post.id %}" class="reaction-form">
+                {% csrf_token %}
+                <button type="submit" class="btn d-flex align-items-center gap-1 position-relative"
+                        aria-label="Dislike post ({{ post.dislike_count }})"
+                        aria-pressed="{{ is_disliked|yesno:'true,false' }}"
+                        data-reaction-label="Dislike">
+                    <span class="bi bi-hand-thumbs-down fs-4 p-1 position-relative{% if is_disliked %} text-danger{% endif %}" aria-hidden="true">
+                        <span class="position-absolute top-0 end-0 translate-middle-y text-body" style="font-size: 0.875rem;" data-reaction-count>{{ post.dislike_count }}</span>
+                    </span>
+                </button>
+            </form>
             <span class="btn d-flex align-items-center" data-bs-toggle="modal" data="" data-bs-target="#commentsModal" aria-label="Comments ({{ post.comment_count }})">
                 <span class="bi bi-chat fs-4 p-1 position-relative d-inline-block" aria-hidden="true">
                     <span class="position-absolute top-0 end-0 translate-middle-y small text-black" style="font-size: 0.875rem;">{{ post.comment_count }}</span>
@@ -54,6 +78,84 @@
             </span>
         </div>
     </div>
+    <script>
+        document.querySelectorAll(".reaction-form").forEach((form)=>{
+            form.addEventListener("submit",async(event)=>{
+                event.preventDefault()
+                const button=form.querySelector("button")
+                const icon=button.querySelector("[data-reaction-count]").parentElement
+                const count=button.querySelector("[data-reaction-count]")
+                const label=button.dataset.reactionLabel
+                button.disabled=true
+
+                try{
+                    const response=await fetch(form.action,{
+                        method:"POST",
+                        body:new FormData(form),
+                        headers:{"Accept":"application/json"}
+                    })
+                    if(response.redirected){
+                        window.location.assign(response.url)
+                        return
+                    }
+                    if(!response.ok){
+                        throw new Error("Could not update reaction")
+                    }
+                    const result=await response.json()
+                    if(typeof result.active!=="boolean" || !Number.isInteger(result.count)){
+                        throw new Error("Invalid reaction response")
+                    }
+                    const activeClass=label==="Like"?"text-primary":"text-danger"
+                    icon.classList.toggle(activeClass,result.active)
+                    count.textContent=result.count
+                    button.setAttribute("aria-pressed",String(result.active))
+                    button.setAttribute("aria-label",`${label} post (${result.count})`)
+                }catch(error){
+                    console.error(error)
+                }finally{
+                    button.disabled=false
+                }
+            })
+        })
+    </script>
+    <script>
+        document.querySelectorAll(".bookmark-form").forEach((form)=>{
+            form.addEventListener("submit",async(event)=>{
+                event.preventDefault()
+                const button=form.querySelector("button")
+                const icon=button.querySelector("span")
+                button.disabled=true
+
+                try{
+                    const response=await fetch(form.action,{
+                        method:"POST",
+                        body:new FormData(form),
+                        headers:{"Accept":"application/json"}
+                    })
+                    if(response.redirected){
+                        window.location.assign(response.url)
+                        return
+                    }
+                    if(!response.ok){
+                        throw new Error("Could not update bookmark")
+                    }
+                    const result=await response.json()
+                    if(typeof result.bookmarked!=="boolean"){
+                        throw new Error("Invalid bookmark response")
+                    }
+                    icon.classList.toggle("bi-bookmark-fill",result.bookmarked)
+                    icon.classList.toggle("is-bookmark-fill",result.bookmarked)
+                    icon.classList.toggle("bi-bookmark",!result.bookmarked)
+                    button.setAttribute("aria-pressed",String(result.bookmarked))
+                    button.setAttribute("aria-label",result.bookmarked?"Remove bookmark":"Add bookmark")
+                }catch(error){
+                    console.error(error)
+                }finally{
+                    button.disabled=false
+                }
+            })
+        })
+    </script>
     <div class="modal  fade position-absolute top-50 start-50 translate-middle" style="width: 450px;" tabindex="-1" id="commentsModal" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="commentsModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">

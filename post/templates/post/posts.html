@@ -5,7 +5,7 @@
     <div id="carouselExampleInterval" class="carousel slide rounded-4" data-bs-ride="carousel">
         <div class="carousel-inner rounded-4">
             <p class="position-absolute z-3 p-2 fs-5 text-white fw-bolder rounded-5" style="top: 50px;left: 47px;background-color: rgb(198, 89, 0);"><span class="bi bi-fire text-white"></span>Trending</p>
-            <div class="carousel-item active rounded-4" data-bs-interval="1000">
+            <div class="carousel-item active rounded-4" data-bs-interval="2000">
                 <div class="position-absolute w-100 h-100 d-flex justify-content-center aligns-items-center rounded-4" style="background-color: rgba(61, 27, 7, 0.788);">
                     <div class="my-auto" style="font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;">
                         <h1 class="text-white" style="font-size: 4rem;">Posts</h1>
@@ -16,7 +16,7 @@
 
             </div>
             {% for post in posts %}
-                <div class="carousel-item rounded-4" data-bs-interval="1000">
+                <div class="carousel-item rounded-4" data-bs-interval="2000">
                     <div class="position-absolute bottom-0 d-flex w-100  flex-column align-items-start justify-content-center  p-3" style="background-color: rgba(56, 58, 58, 0.454);">
                         <div class="d-flex align-items-center gap-2">
                             {% if post.author.profile.profile_picture %}
@@ -33,8 +33,8 @@
                         <h1 class="text-light fw-bolder fs-1">{{ post.title }}</h1>
                         <div class="d-flex align-items-center gap-3">
                             <div class="d-flex gap-2 align-items-center">
-                                <span class="bi bi-hand-thumbs-up text-white fs-4"><span style="font-size: 1.1rem;">{{ post.like_count }}</span></span>
-                                <span class="bi bi-hand-thumbs-down text-white fs-4"><span style="font-size: 1.1rem;">{{ post.dislike_count }}</span></span>
+                                <span class="bi bi-hand-thumbs-up text-white fs-3">{{ post.like_count }}</span>
+                                <span class="bi bi-hand-thumbs-down text-white fs-3">{{ post.dislike_count }}</span>
                                 <span class="bi bi-chat text-white fs-4">
                                     <span style="font-size: 1.1rem;">{{ post.comment_count }}</span>
                                 </span>
@@ -81,23 +81,23 @@
             </div>
             <div class="Post-categories">
                 <ul class="nav nav-pills gap-2 flex-nowrap">
-                    <li class="nav-item rounded-circle ActiveCategory">All</li>
-                    <li class="nav-item">Technology</li>
-                    <li class="nav-item">Education</li>
-                    <li class="nav-item">Lifestyle</li>
-                    <li class="nav-item">Sport</li>
-                    <li class="nav-item">Entairnement</li>
+                    <li class="nav-item rounded-circle ActiveCategory" role="button" tabindex="0" aria-pressed="true" data-category-filter="all">All</li>
+                    <li class="nav-item" role="button" tabindex="0" aria-pressed="false" data-category-filter="technology">Technology</li>
+                    <li class="nav-item" role="button" tabindex="0" aria-pressed="false" data-category-filter="education">Education</li>
+                    <li class="nav-item" role="button" tabindex="0" aria-pressed="false" data-category-filter="lifestyle">Lifestyle</li>
+                    <li class="nav-item" role="button" tabindex="0" aria-pressed="false" data-category-filter="sport">Sport</li>
+                    <li class="nav-item" role="button" tabindex="0" aria-pressed="false" data-category-filter="entertainment">Entertainment</li>
                 </ul>
             </div>
             <form action="{% url 'search_post' %}" method="GET">
                 {% csrf_token %}
                 <div class="input-group align-items-center position-relative">
                     <button type="submit" class="border-0 p-0">
-                        <span class="input-group-text">
+                        <span class="input-group-text rounded-start-2 rounded-end-0">
                             <i class="bi-search"></i>
                         </span>
                     </button>
-                    <input class="form-control rounded-end-2" placeholder="Search post..." type="text" id="search-post" name="searched_post">
+                    <input class="form-control" placeholder="Search post..." type="text" id="search-post" name="searched_post">
                     <div class="collapse position-absolute top-100" style="width: 350px; max-height: 300px; overflow-y: auto; z-index: 1050; background: white; border-radius: 7px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);">
                     </div>
                 </div>
@@ -105,9 +105,18 @@
         </div>
         <div class="row row-cols-md-2 px-3 g-2  justify-content-between mt-4">
         {% for post in all %}
-            <div class="col">
+            <div class="col" data-post-category="{{ post.category }}">
                 <div class="Post-card card flex-row border-0 p-0 h-100">
-                    <a href="#" class="position-absolute text-light" style="left: 120px;"><span class="bi-bookmark"></span></a>
+                    {% if post.author != request.user %}
+                        <form method="post" action="{% url 'add_bookmark' post.id %}" class="bookmark-form position-absolute" style="left: 120px;">
+                            {% csrf_token %}
+                            <button type="submit" class="border-0 bg-transparent text-light p-0"
+                                    aria-label="{% if post.is_bookmark %}Remove bookmark{% else %}Add bookmark{% endif %}"
+                                    aria-pressed="{{ post.is_bookmark|yesno:'true,false' }}">
+                                <span class="{% if post.is_bookmark %}bi-bookmark-fill is-bookmark-fill{% else %}bi-bookmark{% endif %}"></span>
+                            </button>
+                        </form>
+                    {% endif %}
                     <img src="{{ post.image.url }}" style="width: 145px !important;object-fit: cover;aspect-ratio: 4/3" class="rounded-start-2 h-100" alt="">
                     <div class="card-body d-flex flex-column text-start fw-bolder p-3">
                         <p class="Post-card-topic small rounded-pill fw-light">{{ post.topic }}</p>
@@ -142,10 +151,70 @@
 </main>
 <script>
     let posts=[]
+    const category_filters=document.querySelectorAll("[data-category-filter]")
+    const post_cards=document.querySelectorAll("[data-post-category]")
     const collapse_element=document.querySelector(".input-group .collapse")
     const search_post=document.getElementById("search-post")
     const search_form=search_post.closest("form")
     const post_detail_url_template="{% url 'post_detail' slug='post-slug-placeholder' %}"
+    document.querySelectorAll(".bookmark-form").forEach((form)=>{
+        form.addEventListener("submit",async(event)=>{
+            event.preventDefault()
+            const button=form.querySelector("button")
+            const icon=button.querySelector("span")
+            button.disabled=true
+
+            try{
+                const response=await fetch(form.action,{
+                    method:"POST",
+                    body:new FormData(form),
+                    headers:{"Accept":"application/json"}
+                })
+                if(response.redirected){
+                    window.location.assign(response.url)
+                    return
+                }
+                if(!response.ok){
+                    throw new Error("Could not update bookmark")
+                }
+                const result=await response.json()
+                if(typeof result.bookmarked!=="boolean"){
+                    throw new Error("Invalid bookmark response")
+                }
+                icon.classList.toggle("bi-bookmark-fill",result.bookmarked)
+                icon.classList.toggle("is-bookmark-fill",result.bookmarked)
+                icon.classList.toggle("bi-bookmark",!result.bookmarked)
+                button.setAttribute("aria-pressed",String(result.bookmarked))
+                button.setAttribute("aria-label",result.bookmarked?"Remove bookmark":"Add bookmark")
+            }catch(error){
+                console.error(error)
+            }finally{
+                button.disabled=false
+            }
+        })
+    })
+    function applyCategoryFilter(filter) {
+        category_filters.forEach((category_filter)=>{
+            const is_active=category_filter.dataset.categoryFilter===filter
+            category_filter.classList.toggle("ActiveCategory",is_active)
+            category_filter.setAttribute("aria-pressed",String(is_active))
+        })
+        post_cards.forEach((card)=>{
+            const matches=filter==="all" || card.dataset.postCategory===filter
+            card.classList.toggle("d-none",!matches)
+        })
+    }
+    category_filters.forEach((category_filter)=>{
+        category_filter.addEventListener("click",()=>{
+            applyCategoryFilter(category_filter.dataset.categoryFilter)
+        })
+        category_filter.addEventListener("keydown",(event)=>{
+            if(event.key==="Enter" || event.key===" "){
+                event.preventDefault()
+                applyCategoryFilter(category_filter.dataset.categoryFilter)
+            }
+        })
+    })
     document.querySelectorAll("[data-date-filter-option]").forEach(function (option) {
         option.addEventListener("click", function () {
             document.getElementById("dateFilterLabel").textContent = option.textContent.trim();
@@ -185,7 +254,6 @@
            suggestion.type="button"
            suggestion.style.fontSize="0.9rem"
            suggestion.textContent=post.title
-           //suggestion.href=post_detail_url_template.replace("post-slug-placeholder", encodeURIComponent(post.slug))
            suggestion.addEventListener("click",()=>{
             search_post.value=suggestion.textContent
            })
@@ -203,6 +271,5 @@
     search_post.addEventListener("blur",()=>{
         window.setTimeout(()=>collapse_element.classList.remove("show"), 150)
     })
-
 </script>
 {% endblock %}

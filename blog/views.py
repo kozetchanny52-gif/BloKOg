@@ -6,10 +6,12 @@ from django.contrib.auth import (
     logout as auth_logout,
 )
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from post.models import Profile
+from post.models import Post, Profile
 from .forms import Profile as ProfileForm
 from .forms import RegistrationForm
 
@@ -29,6 +31,23 @@ def profile(request):
     profile = Profile.objects.filter(user=request.user).first()
     if profile is None:
         return redirect("create_profile")
+
+    post_cards = Post.objects.annotate(
+        like_count=Count("likes", distinct=True),
+        comment_count=Count("comments", distinct=True),
+        dislike_count=Count("dislikes", distinct=True),
+    )
+    posts = list(post_cards.filter(author=request.user).order_by("-created_at"))
+    saved_posts = list(
+        post_cards.filter(bookmark__user=request.user).order_by("-bookmark__created_at")
+    )
+    bookmarked_post_ids = {post.pk for post in saved_posts}
+    current_time = timezone.now()
+    for post in posts:
+        post.is_bookmark = post.pk in bookmarked_post_ids
+    for post in posts + saved_posts:
+        post.days_ago = (current_time - post.created_at).days
+        post.content_preview = post.content[:150] + "......"
     context={
         "username":request.user.username,
         "display_name":profile.display_name,
@@ -36,7 +55,11 @@ def profile(request):
         "bio":profile.bio,
         "location":profile.location,
         "interest":profile.interests,
-
+        "posts":posts,
+        "saved_posts":saved_posts,
+        "post_count":len(posts),
+        "followers_count":request.user.followers.count(),
+        "followings_count":request.user.followings.count(),
     }
     return render(request, "profile.html", context)
 
