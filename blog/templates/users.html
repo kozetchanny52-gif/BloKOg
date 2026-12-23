@@ -1,7 +1,53 @@
 {% extends "root.html" %}
+{% load static %}
 {% block content %}
-<main class="container py-5">
-    <h1>Users</h1>
-    <p>User account details are private and are not displayed here.</p>
+<main class="Posts-page px-4">
+    <div class="container-fluid bg-body m-0 p-2 rounded-2" style="box-shadow:0px 0px 6px rgb(167, 68, 6) inset;">
+        <h1 class="text-center"  style="color: rgb(255, 128, 0);font-size: 3rem;">Discover writers</h1>
+        <p class="text-center" style="color: rgb(103, 49, 6);">Meet the people sharing ideas, knowledge and stories on KoBlog.</p>
+        <div class="mt-4 w-75  mx-auto">
+            <form method="get" action="{% url 'users' %}" class="input-group align-items-center position-relative mb-3">
+                <button type="submit" class="border-0 p-0" aria-label="Search users">
+                    <span class="input-group-text rounded-start-2 rounded-end-0">
+                        <i class="bi-search" aria-hidden="true"></i>
+                    </span>
+                </button>
+                <input class="form-control" placeholder="Search users by name or username" type="search" id="search-user" name="searched_user" value="{{ search_term }}">
+            </form>
+            <p class="fs-3 fw-semibold" style="color: chocolate;">All members</p>
+            {% for user in users %}
+                <div class="p-3 mt-1 border border-1 rounded-2" >
+                    <div class="d-flex align-items-center gap-2">
+                        {% if user.profile.profile_picture %}
+                            <img src="{{ user.profile.profile_picture.url }}" alt="{{ user.profile.display_name }}'s profile picture" class="user-profile-picture rounded-circle" style="width: 70px;">
+                        {% else %}
+                            <span class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 70px; height: 70px;" aria-label="Profile icon">
+                                <i class="bi bi-person-fill" aria-hidden="true" style="color: orange; font-size: 1.5rem;"></i>
+                            </span>
+                        {% endif %}
+                        <div class="d-flex justify-content-between align-items-center flex-grow-1">
+                            <div>
+                                <p class="m-0 fw-bold" style="color: rgb(148, 65, 6);">{{ user.profile.display_name }}</p>
+                                <p class="m-0 small text-secondary">{{ user.username }}</p>
+                            </div>
+                            {% if request.user.is_authenticated and user.pk != request.user.pk %}
+                                <form method="post" action="{% url 'follow_user' user.id %}" class="m-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" style="background-color: rgb(152, 68, 8);" class="btn rounded-pill text-light">
+                                        {% if user.id in followed_user_ids %}Unfollow{% else %}Follow{% endif %}
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <p class="text-secondary small">{{ user.profile.bio }}</p>
+                    <a href="{% url 'user_profile' user.id %}" class="fw-semibold text-decoration-none mt-1" style="color: chocolate;">View Profile <i class="bi-arrow-right"></i></a>
+                </div>
+            {% empty %}
+                <p class="text-center text-secondary py-3">No users found{% if search_term %} for "{{ search_term }}"{% endif %}.</p>
+            {% endfor %}
+        </div>
+    </div>
 </main>
 {% endblock %}

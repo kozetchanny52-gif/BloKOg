@@ -32,12 +32,10 @@
                         </div>
                         <h1 class="text-light fw-bolder fs-1">{{ post.title }}</h1>
                         <div class="d-flex align-items-center gap-3">
-                            <div class="d-flex gap-2 align-items-center">
-                                <span class="bi bi-hand-thumbs-up text-white fs-3">{{ post.like_count }}</span>
-                                <span class="bi bi-hand-thumbs-down text-white fs-3">{{ post.dislike_count }}</span>
-                                <span class="bi bi-chat text-white fs-4">
-                                    <span style="font-size: 1.1rem;">{{ post.comment_count }}</span>
-                                </span>
+                            <div class="carousel-post-metrics d-flex gap-1 align-items-center">
+                                <span class="bi bi-hand-thumbs-up text-white"><span>{{ post.like_count }}</span></span>
+                                <span class="bi bi-hand-thumbs-down text-white"><span>{{ post.dislike_count }}</span></span>
+                                <span class="bi bi-chat text-white"><span>{{ post.comment_count }}</span></span>
                             </div>
                             <p class="text-light m-0 small">
                                 {% if post.days_ago == 0 %}

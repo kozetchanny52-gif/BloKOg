@@ -391,9 +391,16 @@
     background-image: linear-gradient(to right, rgb(255, 115, 0) 74%, rgb(246, 223, 147));
     transition: transform 150ms ease, box-shadow 150ms ease;
 }
-#profile-container{
+#profile-container{ 
     width: 94% !important;
     margin: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+}
+#profile-posts,
+#saved-posts{
+    height: auto !important;
+    min-height: 0 !important;
 }
 @media (max-width: 576px){
     #login-container{
@@ -641,6 +648,16 @@
     aspect-ratio: 1;
     border-radius: 50%;
     object-fit: cover;
+}
+.carousel-post-metrics{
+    line-height: 1;
+}
+.carousel-post-metrics > span{
+    font-size: 1.5rem;
+}
+.carousel-post-metrics > span > span{
+    margin-left: 0.18rem;
+    font-size: 1rem;
 }
 .carousel-control-prev ,.carousel-control-next{
     z-index: 1000;

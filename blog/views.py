@@ -1,3 +1,5 @@
+from typing import List
+
 from django.contrib import messages
 from django.contrib.auth import (
     authenticate,
@@ -6,12 +8,13 @@ from django.contrib.auth import (
     logout as auth_logout,
 )
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count
-from django.shortcuts import redirect, render
+from django.db.models import Count, Q
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from post.models import Post, Profile
+from post.models import Bookmark, Follow, Post, Profile
 from .forms import Profile as ProfileForm
 from .forms import RegistrationForm
 
@@ -21,7 +24,32 @@ def home(request):
 
 
 def users(request):
-    return render(request, "users.html")
+    search_term = request.GET.get("searched_user", "").strip()
+    users = get_user_model().objects.filter(
+        profile__isnull=False
+    ).select_related("profile").order_by("username")
+    if request.user.is_authenticated:
+        users = users.exclude(pk=request.user.pk)
+    if search_term:
+        users = users.filter(
+            Q(username__icontains=search_term)
+            | Q(profile__display_name__icontains=search_term)
+        )
+
+    followed_user_ids = set()
+    if request.user.is_authenticated:
+        followed_user_ids = set(
+            request.user.followings.values_list("following_id", flat=True)
+        )
+    return render(
+        request,
+        "users.html",
+        {
+            "users": users,
+            "search_term": search_term,
+            "followed_user_ids": followed_user_ids,
+        },
+    )
 
 def about(request):
     return render(request, "about.html")
@@ -32,36 +60,96 @@ def profile(request):
     if profile is None:
         return redirect("create_profile")
 
+    return _render_profile(request, request.user, profile, is_own_profile=True)
+
+
+def user_profile(request, user_id):
+    profile = get_object_or_404(
+        Profile.objects.select_related("user"),
+        user_id=user_id,
+    )
+    is_own_profile = (
+        request.user.is_authenticated and request.user.pk == profile.user_id
+    )
+    return _render_profile(request, profile.user, profile, is_own_profile)
+
+
+def _render_profile(request, profile_user, profile, is_own_profile):
     post_cards = Post.objects.annotate(
         like_count=Count("likes", distinct=True),
         comment_count=Count("comments", distinct=True),
         dislike_count=Count("dislikes", distinct=True),
-    )
-    posts = list(post_cards.filter(author=request.user).order_by("-created_at"))
-    saved_posts = list(
-        post_cards.filter(bookmark__user=request.user).order_by("-bookmark__created_at")
-    )
-    bookmarked_post_ids = {post.pk for post in saved_posts}
+    ).filter(author=profile_user)
+    if not is_own_profile:
+        post_cards = post_cards.filter(status="published")
+    posts = list(post_cards.order_by("-created_at"))
+    saved_posts = []
+    if is_own_profile:
+        saved_posts = list(
+            Post.objects.annotate(
+                like_count=Count("likes", distinct=True),
+                comment_count=Count("comments", distinct=True),
+                dislike_count=Count("dislikes", distinct=True),
+            )
+            .filter(bookmark__user=profile_user)
+            .order_by("-bookmark__created_at")
+        )
+        bookmarked_post_ids = {post.pk for post in saved_posts}
+    elif request.user.is_authenticated:
+        bookmarked_post_ids = set(
+            Bookmark.objects.filter(
+                user=request.user,
+                post__in=posts,
+            ).values_list("post_id", flat=True)
+        )
+    else:
+        bookmarked_post_ids = set()
     current_time = timezone.now()
     for post in posts:
         post.is_bookmark = post.pk in bookmarked_post_ids
     for post in posts + saved_posts:
         post.days_ago = (current_time - post.created_at).days
         post.content_preview = post.content[:150] + "......"
-    context={
-        "username":request.user.username,
-        "display_name":profile.display_name,
-        "profile_photo":profile.profile_picture,
-        "bio":profile.bio,
-        "location":profile.location,
-        "interest":profile.interests,
-        "posts":posts,
-        "saved_posts":saved_posts,
-        "post_count":len(posts),
-        "followers_count":request.user.followers.count(),
-        "followings_count":request.user.followings.count(),
+    context = {
+        "username": profile_user.username,
+        "display_name": profile.display_name,
+        "profile_photo": profile.profile_picture,
+        "bio": profile.bio,
+        "location": profile.location,
+        "interest": profile.interests,
+        "email": profile_user.email if is_own_profile else "",
+        "is_own_profile": is_own_profile,
+        "posts": posts,
+        "saved_posts": saved_posts,
+        "post_count": len(posts),
+        "followers_count": profile_user.followers.count(),
+        "followings_count": profile_user.followings.count(),
     }
     return render(request, "profile.html", context)
+
+
+@login_required
+@require_POST
+def follow_user(request, user_id):
+    target_user = get_object_or_404(get_user_model(), pk=user_id)
+    if target_user.pk != request.user.pk:
+        relation = Follow.objects.filter(
+            follower=request.user,
+            following=target_user,
+        )
+        if relation.exists():
+            relation.delete()
+        else:
+            Follow.objects.create(follower=request.user, following=target_user)
+
+    next_url = request.POST.get("next", "")
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return redirect(next_url)
+    return redirect("users")
 
 
 @require_POST

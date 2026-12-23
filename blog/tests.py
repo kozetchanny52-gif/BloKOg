@@ -2,7 +2,123 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from post.models import Bookmark, Dislike, Like, Post, Profile
+from post.models import Bookmark, Dislike, Follow, Like, Post, Profile
+
+
+class UserDirectoryTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.viewer = User.objects.create_user(
+            username="viewer",
+            email="viewer@example.com",
+            password="A-strong-test-password-928!",
+        )
+        self.writer = User.objects.create_user(
+            username="writer_one",
+            email="writer@example.com",
+        )
+        Profile.objects.create(
+            user=self.viewer,
+            display_name="Reader",
+            bio="Reader bio",
+        )
+        Profile.objects.create(
+            user=self.writer,
+            display_name="Writer One",
+            bio="Writer bio",
+        )
+
+    def test_user_search_matches_username_and_display_name(self):
+        response = self.client.get(
+            reverse("users"),
+            {"searched_user": "writer"},
+        )
+
+        self.assertContains(response, "Writer One")
+        self.assertContains(response, "writer_one")
+        self.assertContains(
+            response,
+            reverse("user_profile", kwargs={"user_id": self.writer.pk}),
+        )
+        self.assertNotContains(response, "Reader")
+
+    def test_users_page_hides_the_authenticated_user(self):
+        self.client.force_login(self.viewer)
+
+        response = self.client.get(reverse("users"))
+
+        self.assertNotContains(response, "Reader")
+        self.assertContains(response, "Writer One")
+
+    def test_follow_user_toggles_and_keeps_search_results(self):
+        self.client.force_login(self.viewer)
+        url = reverse("follow_user", kwargs={"user_id": self.writer.pk})
+        next_url = f"{reverse('users')}?searched_user=writer"
+
+        response = self.client.post(url, {"next": next_url})
+
+        self.assertRedirects(response, next_url)
+        self.assertTrue(
+            Follow.objects.filter(
+                follower=self.viewer,
+                following=self.writer,
+            ).exists()
+        )
+        self.assertContains(self.client.get(next_url), "Following")
+
+        response = self.client.post(url, {"next": next_url})
+
+        self.assertRedirects(response, next_url)
+        self.assertFalse(
+            Follow.objects.filter(
+                follower=self.viewer,
+                following=self.writer,
+            ).exists()
+        )
+        response = self.client.get(next_url)
+        self.assertContains(response, "Follow")
+        self.assertNotContains(response, "Following")
+
+    def test_user_cannot_follow_themselves(self):
+        self.client.force_login(self.viewer)
+
+        response = self.client.post(
+            reverse("follow_user", kwargs={"user_id": self.viewer.pk})
+        )
+
+        self.assertRedirects(response, reverse("users"))
+        self.assertFalse(
+            Follow.objects.filter(follower=self.viewer, following=self.viewer).exists()
+        )
+
+    def test_user_profile_shows_selected_users_published_posts(self):
+        published_post = Post.objects.create(
+            title="Writers published post",
+            topic="news",
+            content="Public content",
+            category="technology",
+            status="published",
+            author=self.writer,
+        )
+        Post.objects.create(
+            title="Writers draft",
+            topic="news",
+            content="Private draft",
+            category="technology",
+            status="draft",
+            author=self.writer,
+        )
+
+        response = self.client.get(
+            reverse("user_profile", kwargs={"user_id": self.writer.pk})
+        )
+
+        self.assertContains(response, "Writer One")
+        self.assertContains(response, published_post.title)
+        self.assertNotContains(response, "Writers draft")
+        self.assertNotContains(response, "bookmarks")
+        self.assertNotContains(response, "Edit profile")
+        self.assertNotContains(response, self.writer.email)
 
 
 class AuthenticationViewTests(TestCase):

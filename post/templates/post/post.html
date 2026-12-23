@@ -41,14 +41,6 @@
             <p class="small" style="max-width:955px;line-height: 1.7;">{{ post.content }}</p>
         </div>
         <div class="d-flex flex-column position-fixed" style="right:45px;top:70%">
-            <form method="post" action="{% url 'add_bookmark' post.id %}" class="bookmark-form">
-                {% csrf_token %}
-                <button type="submit" class="btn d-flex align-items-center gap-1"
-                        aria-label="{% if is_bookmark %}Remove bookmark{% else %}Add bookmark{% endif %}"
-                        aria-pressed="{{ is_bookmark|yesno:'true,false' }}">
-                    <span class="{% if is_bookmark %}bi-bookmark-fill is-bookmark-fill{% else %}bi-bookmark{% endif %}" aria-hidden="true"></span>
-                </button>
-            </form>
             <form method="post" action="{% url 'like_post' post.id %}" class="reaction-form">
                 {% csrf_token %}
                 <button type="submit" class="btn d-flex align-items-center gap-1"
@@ -110,44 +102,6 @@
                     count.textContent=result.count
                     button.setAttribute("aria-pressed",String(result.active))
                     button.setAttribute("aria-label",`${label} post (${result.count})`)
-                }catch(error){
-                    console.error(error)
-                }finally{
-                    button.disabled=false
-                }
-            })
-        })
-    </script>
-    <script>
-        document.querySelectorAll(".bookmark-form").forEach((form)=>{
-            form.addEventListener("submit",async(event)=>{
-                event.preventDefault()
-                const button=form.querySelector("button")
-                const icon=button.querySelector("span")
-                button.disabled=true
-
-                try{
-                    const response=await fetch(form.action,{
-                        method:"POST",
-                        body:new FormData(form),
-                        headers:{"Accept":"application/json"}
-                    })
-                    if(response.redirected){
-                        window.location.assign(response.url)
-                        return
-                    }
-                    if(!response.ok){
-                        throw new Error("Could not update bookmark")
-                    }
-                    const result=await response.json()
-                    if(typeof result.bookmarked!=="boolean"){
-                        throw new Error("Invalid bookmark response")
-                    }
-                    icon.classList.toggle("bi-bookmark-fill",result.bookmarked)
-                    icon.classList.toggle("is-bookmark-fill",result.bookmarked)
-                    icon.classList.toggle("bi-bookmark",!result.bookmarked)
-                    button.setAttribute("aria-pressed",String(result.bookmarked))
-                    button.setAttribute("aria-label",result.bookmarked?"Remove bookmark":"Add bookmark")
                 }catch(error){
                     console.error(error)
                 }finally{
