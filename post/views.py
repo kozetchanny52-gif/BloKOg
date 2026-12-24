@@ -79,6 +79,7 @@ def post(request, slug):
             "is_bookmark": is_bookmark,
         },
     )
+@login_required(login_url="login")
 def create_post(request):
     if request.method == "POST":
         if not request.user.is_authenticated:

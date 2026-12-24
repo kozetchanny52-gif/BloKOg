@@ -10,12 +10,11 @@
     <link rel="stylesheet" href="{% static 'blog/css/style.css' %}">
 </head>
 <body style="background-color: rgb(255, 224, 184);">
-    <div class="d-flex justify-content-center  rounded-2 p-4 gap-3" style="background-image: linear-gradient(to right, rgb(171, 95, 20) 50%,rgb(240, 225, 149));width: 94%;margin: 9px auto !important;">
+    <div class="profile-header d-flex justify-content-center rounded-2 p-4 gap-3" style="background-image: linear-gradient(to right, rgb(171, 95, 20) 50%,rgb(240, 225, 149));width: 94%;margin: 9px auto !important;">
         <div class="position-avatar">
             {% if profile_photo and profile_photo.name != "profile/default-profile.png" %}
                 <img src="{{ profile_photo.url }}"
-                    class="object-fit-cover  rounded-circle border border-3 border-white"
-                    style="width: 200px;"
+                    class="profile-avatar object-fit-cover rounded-circle border border-3 border-white"
                     alt="Profile image">
             {% else %}
                 <span class="profile-avatar-placeholder" aria-label="Profile icon">
@@ -40,8 +39,8 @@
                 </span>
             </div>
         </div>
-        <div class="flex-grow-1 d-flex flex-wrap" style="line-height: 1.6;">
-          <div>
+        <div class="profile-header-content flex-grow-1 d-flex flex-wrap" style="line-height: 1.6;">
+          <div class="profile-header-details">
             <p class="profile-name fs-3 fw-bolder m-0 mt-2 text-light">{{ display_name }}</p>
             <p class="profile-email text-warning m-0">{{ email|default:username }}</p>
             <p class="profile-location small m-0" style="color: rgb(195, 193, 193);"><i class="bi-geo-alt-fill text-danger"></i>{{ location }}</p>
@@ -49,13 +48,13 @@
             <p class="profile-interests badge border border-0 border-white bg-body" style="color: rgb(255, 111, 0);">{{ interest }}</p>
           </div>
           {% if is_own_profile %}
-              <a href="{% url 'edit_profile' %}"  class="btn  align-self-start mt-4 me-5 text-white fw-bolder" style="background-color: rgb(227, 104, 4);"><i class="bi-pencil"></i> Edit profile</a>
+              <a href="{% url 'edit_profile' %}" class="btn align-self-start mt-4 ms-auto text-white fw-bolder" style="background-color: rgb(227, 104, 4);"><i class="bi-pencil"></i> Edit profile</a>
           {% endif %}
         </div>
     </div>
     <div class="card container" style="margin-top: 8px !important;background-color: rgb(102, 44, 5);" id="profile-container">
-        <div class="card-header border-0 p-2 d-flex align-items-center justify-content-center gap-3" style="height: 70px;">
-            <ul class="nav nav-underline" style="gap:3.8rem;">
+        <div class="card-header profile-tabs-header border-0 p-2 d-flex align-items-center justify-content-center gap-3" style="height: 70px;">
+            <ul class="nav nav-underline profile-tabs" style="gap:3.8rem;">
                 <li class="nav-item">
                     <button type="button" class="nav-link active fs-2" data-profile-tab="profile-posts" aria-selected="true">
                         <i class="bi-file-text"></i>posts
@@ -85,9 +84,9 @@
                                     </button>
                                 </form>
                                 {% if post.image %}
-                                    <img src="{{ post.image.url }}" style="width: 145px !important; object-fit: cover; aspect-ratio: 4/3;" class="rounded-start-2 h-100" alt="">
+                                    <img src="{{ post.image.url }}" class="profile-post-image rounded-start-2 h-100" alt="">
                                 {% else %}
-                                    <div class="rounded-start-2 h-100 d-flex align-items-center justify-content-center bg-light" style="width: 145px; aspect-ratio: 4/3;">
+                                    <div class="profile-post-placeholder rounded-start-2 h-100 d-flex align-items-center justify-content-center bg-light">
                                         <i class="bi bi-image text-secondary" aria-hidden="true"></i>
                                     </div>
                                 {% endif %}
@@ -134,9 +133,9 @@
                                     </button>
                                 </form>
                                 {% if post.image %}
-                                    <img src="{{ post.image.url }}" style="width: 145px !important; object-fit: cover; aspect-ratio: 4/3;" class="rounded-start-2 h-100" alt="">
+                                    <img src="{{ post.image.url }}" class="profile-post-image rounded-start-2 h-100" alt="">
                                 {% else %}
-                                    <div class="rounded-start-2 h-100 d-flex align-items-center justify-content-center bg-light" style="width: 145px; aspect-ratio: 4/3;">
+                                    <div class="profile-post-placeholder rounded-start-2 h-100 d-flex align-items-center justify-content-center bg-light">
                                         <i class="bi bi-image text-secondary" aria-hidden="true"></i>
                                     </div>
                                 {% endif %}
@@ -164,7 +163,7 @@
                         {% endfor %}
                     </div>
                 {% else %}
-                    <p class="text-light text-center position-absolute top-50 start-50 translate-middle" data-saved-post-empty>No saved posts to display.</p>
+                    <p class="saved-post-empty text-light text-center position-absolute top-50 start-50 translate-middle" data-saved-post-empty>No saved posts to display.</p>
                 {% endif %}
             </div>
         {% endif %}

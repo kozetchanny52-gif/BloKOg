@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block content %}
-<main class="container container-bg position-relative text-center text-white">
+<main class="container container-bg position-relative text-center text-white home-page">
     <img src="{% static 'blog/images/hero-background.png' %}" alt="" class="position-absolute top-0 start-0 w-100 h-100 object-cover" id="main_image">
     <div class="w-25" id="image_left">
         <img src="{% static 'blog/images/Screenshot 2026-11-11 190847.png' %}"  alt="" style="width: 210px;">
@@ -12,6 +12,9 @@
     </div>
     <div id="article_stack">
         <img src="{% static 'blog/images/article1.png' %}" alt="Preview of a blog article">
+    </div>
+    <div id="article_stack_right" aria-hidden="true">
+        <img src="{% static 'blog/images/artcile2.png' %}" alt="">
     </div>
     <div class="hero-text" style="margin-top: 2em;">
         <h1>bloKOg</h1>

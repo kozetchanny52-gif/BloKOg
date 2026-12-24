@@ -21,8 +21,7 @@ from .forms import RegistrationForm
 
 def home(request):
     return render(request, "home.html")
-
-
+@login_required(login_url="login")
 def users(request):
     search_term = request.GET.get("searched_user", "").strip()
     users = get_user_model().objects.filter(

@@ -13,7 +13,7 @@
 <body>
     <div class="create-post container ps-5 pt-3 h-100">
         <div class="create-post-layout">
-        <div class="create-post-form-panel" style="width: 400px;">
+        <div class="create-post-form-panel">
             <h1 class="create-post-heading">
                 <i class="bi bi-chat-heart-fill" aria-hidden="true"></i>
                 <span>what's on your mind?</span>
@@ -81,12 +81,6 @@
                 <button type="submit" class="btn login-submit  text-white fw-bolder p-2 rounded-pill m-auto" style="width: 150px;">Create post</button>
             </form>
         </div>
-        <aside class="create-post-decoration" aria-hidden="true">
-            <div class="create-post-paper-stack">
-                <div class="create-post-paper create-post-paper-back"></div>
-                <div class="create-post-paper create-post-paper-middle"></div>
-            </div>
-        </aside>
         </div>
         {% if messages %}
             <div class="create-post-success-popup" role="status" aria-live="polite">

@@ -9,30 +9,32 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
 </head>
-<body>
+<body class="post-detail-page">
     <div class="w-100">
-        <img src="{{ post.image.url }}" class="w-100 object-fit-cover" style="height: 21em;" alt="{{ post.title }}">
+        <img src="{{ post.image.url }}" class="post-hero-image w-100 object-fit-cover" alt="{{ post.title }}">
     </div>
-    <div class="px-4 pt-3">
-        <div class="d-flex align-items-center gap-2">
-            {% if post.author.profile.profile_picture %}
-                <img src="{{ post.author.profile.profile_picture.url }}" style="width: 40px; height: 40px;"  class="post-author-avatar rounded-circle flex-shrink-0" alt="">
-            {% else %}
-                <span class="rounded-circle bg-light text-muted d-inline-flex align-items-center justify-content-center flex-shrink-0"
-                        style="width: 40px; height: 40px;"
-                        aria-label="Profile icon">
-                    <i class="bi bi-person-fill" aria-hidden="true" style="color: orange"></i>
-                </span>
-            {% endif %}
-            <p class="text-start m-0 text-secondary font-bold">{% if post.author == request.user %}You{% else %}{{ post.author }}{% endif %}</p>
-            {% if request.user != post.author %}
-                <a href="{% url 'follow' post.id %}" class="m-0 small text-white text-decoration-none rounded-pill" style="background-color: #8a3b08;padding: 0.23em;">
-                    <span class="{% if is_following %}bi-dash{% else %}bi-plus{% endif %} fs-6 fw-bolder"></span>
-                    {% if is_following %}Unfollow{% else %}Follow{% endif %}
-                </a>
-            {% endif %}
-            <time class="ms-auto text-secondary small" datetime="{{ post.created_at|date:'c' }}">
-                <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ post.created_at|date:"F j, Y" }}
+    <div class="post-detail-content px-4 pt-3">
+        <div class="post-author-row d-flex align-items-center gap-2">
+            <div class="post-author-identity d-flex align-items-center gap-2">
+                {% if post.author.profile.profile_picture %}
+                    <img src="{{ post.author.profile.profile_picture.url }}" style="width: 40px; height: 40px;" class="post-author-avatar rounded-circle flex-shrink-0" alt="">
+                {% else %}
+                    <span class="rounded-circle bg-light text-muted d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                            style="width: 40px; height: 40px;"
+                            aria-label="Profile icon">
+                        <i class="bi bi-person-fill" aria-hidden="true" style="color: orange"></i>
+                    </span>
+                {% endif %}
+                <p class="post-author-display-name text-start m-0 text-secondary font-bold">{% if post.author == request.user %}You{% else %}{{ post.author }}{% endif %}</p>
+                {% if request.user != post.author %}
+                    <a href="{% url 'follow' post.id %}" class="post-author-follow m-0 small text-white text-decoration-none rounded-pill" style="background-color: #8a3b08;padding: 0.23em;">
+                        <span class="{% if is_following %}bi-dash{% else %}bi-plus{% endif %} fs-6 fw-bolder"></span>
+                        {% if is_following %}Unfollow{% else %}Follow{% endif %}
+                    </a>
+                {% endif %}
+            </div>
+            <time class="post-date ms-auto text-secondary small" datetime="{{ post.created_at|date:'c' }}">
+                <i class="bi bi-calendar3 me-1" aria-hidden="true"></i><span class="post-date-full">{{ post.created_at|date:"F j, Y" }}</span><span class="post-date-compact">{{ post.created_at|date:"M j, Y" }}</span>
             </time>
         </div>
         <div class="mt-3">
@@ -40,15 +42,15 @@
             <h1 class="fw-bold mt-1">{{ post.title }}</h1>
             <p class="small" style="max-width:955px;line-height: 1.7;">{{ post.content }}</p>
         </div>
-        <div class="d-flex flex-column position-fixed" style="right:45px;top:70%">
+        <div class="post-reaction-toolbar">
             <form method="post" action="{% url 'like_post' post.id %}" class="reaction-form">
                 {% csrf_token %}
                 <button type="submit" class="btn d-flex align-items-center gap-1"
                         aria-label="Like post ({{ post.like_count }})"
                         aria-pressed="{{ is_liked|yesno:'true,false' }}"
                         data-reaction-label="Like">
-                    <span class="bi bi-hand-thumbs-up fs-4 p-1 position-relative{% if is_liked %} text-primary{% endif %}" aria-hidden="true">
-                        <span class="position-absolute top-0 end-0 translate-middle-y small text-body" style="font-size: 0.875rem;" data-reaction-count>{{ post.like_count }}</span>
+                    <span class="bi {% if is_liked %}bi-hand-thumbs-up-fill reaction-liked{% else %}bi-hand-thumbs-up{% endif %} fs-4 p-1 position-relative" aria-hidden="true">
+                        <span class="position-absolute top-0 end-0 translate-middle-y small reaction-count" style="font-size: 0.875rem;" data-reaction-count>{{ post.like_count }}</span>
                     </span>
                 </button>
             </form>
@@ -59,13 +61,13 @@
                         aria-pressed="{{ is_disliked|yesno:'true,false' }}"
                         data-reaction-label="Dislike">
                     <span class="bi bi-hand-thumbs-down fs-4 p-1 position-relative{% if is_disliked %} text-danger{% endif %}" aria-hidden="true">
-                        <span class="position-absolute top-0 end-0 translate-middle-y text-body" style="font-size: 0.875rem;" data-reaction-count>{{ post.dislike_count }}</span>
+                        <span class="position-absolute top-0 end-0 translate-middle-y reaction-count" style="font-size: 0.875rem;" data-reaction-count>{{ post.dislike_count }}</span>
                     </span>
                 </button>
             </form>
             <span class="btn d-flex align-items-center" data-bs-toggle="modal" data="" data-bs-target="#commentsModal" aria-label="Comments ({{ post.comment_count }})">
                 <span class="bi bi-chat fs-4 p-1 position-relative d-inline-block" aria-hidden="true">
-                    <span class="position-absolute top-0 end-0 translate-middle-y small text-black" style="font-size: 0.875rem;">{{ post.comment_count }}</span>
+                    <span class="position-absolute top-0 end-0 translate-middle-y small reaction-count" style="font-size: 0.875rem;">{{ post.comment_count }}</span>
                 </span>
             </span>
         </div>
@@ -97,8 +99,13 @@
                     if(typeof result.active!=="boolean" || !Number.isInteger(result.count)){
                         throw new Error("Invalid reaction response")
                     }
-                    const activeClass=label==="Like"?"text-primary":"text-danger"
-                    icon.classList.toggle(activeClass,result.active)
+                    if(label==="Like"){
+                        icon.classList.toggle("bi-hand-thumbs-up-fill",result.active)
+                        icon.classList.toggle("reaction-liked",result.active)
+                        icon.classList.toggle("bi-hand-thumbs-up",!result.active)
+                    }else{
+                        icon.classList.toggle("text-danger",result.active)
+                    }
                     count.textContent=result.count
                     button.setAttribute("aria-pressed",String(result.active))
                     button.setAttribute("aria-label",`${label} post (${result.count})`)
@@ -110,7 +117,7 @@
             })
         })
     </script>
-    <div class="modal  fade position-absolute top-50 start-50 translate-middle" style="width: 450px;" tabindex="-1" id="commentsModal" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="commentsModalLabel" aria-hidden="true">
+    <div class="modal post-comments-modal fade position-absolute top-50 start-50 translate-middle" tabindex="-1" id="commentsModal" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="commentsModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header" style="background-color: rgb(78, 34, 2); color: white !important;">
@@ -131,7 +138,7 @@
                                             <i class="bi bi-person-fill" aria-hidden="true" style="color: orange"></i>
                                         </span>
                                     {% endif %}
-                                    <p class="m-0"><strong>{% if comment.user == request.user %}You{% else %}{{ comment.user.profile.username }}{% endif %}</strong> <span class="text-muted" style="font-size: 0.75em;">
+                                    <p class="m-0"><strong>{% if comment.user == request.user %}You{% else %}{{ comment.user.profile.display_name }}{% endif %}</strong> <span class="text-muted" style="font-size: 0.75em;">
                                         {% if comment.days_ago == 0 %}
                                             Just now
                                         {% elif comment.days_ago == 1 %}
