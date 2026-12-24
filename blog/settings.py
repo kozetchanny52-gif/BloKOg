@@ -19,15 +19,20 @@ from django.core.exceptions import ImproperlyConfigured
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+IS_HOSTED = bool(os.getenv("VERCEL_URL") or os.getenv("RENDER"))
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-change-me-before-production')
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if IS_HOSTED:
+        raise ImproperlyConfigured("Set DJANGO_SECRET_KEY for the hosted deployment.")
+    SECRET_KEY = "django-insecure-change-me-before-production"
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv("DJANGO_DEBUG", str(not IS_HOSTED)).lower() == "true"
 
 ALLOWED_HOSTS = [
     "blo-k-og-p1qk.vercel.app",
@@ -118,9 +123,9 @@ if database_url:
             conn_max_age=0,
         )
     }
-elif os.getenv("VERCEL_URL"):
+elif IS_HOSTED:
     raise ImproperlyConfigured(
-        "Set DATABASE_URL to a persistent PostgreSQL database for Vercel."
+        "Set DATABASE_URL to a persistent PostgreSQL database for the hosted deployment."
     )
 else:
     DATABASES = {

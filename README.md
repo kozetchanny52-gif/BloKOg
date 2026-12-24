@@ -42,15 +42,16 @@ PostgreSQL connection string, then add it to the Vercel project as the
 `DATABASE_URL` environment variable for the environments you deploy. Keep the
 URL private and do not commit it.
 
-After setting `DATABASE_URL`, redeploy and apply the migrations against Neon by
-running `python manage.py migrate` in an environment where `DATABASE_URL` is
-set to that same connection string. A new Neon database starts empty; the
-local SQLite database is not included in deployments.
+Set `DATABASE_URL` to a persistent PostgreSQL connection string and
+`DJANGO_SECRET_KEY` to a newly generated secret in the hosting provider's
+environment variables. Hosted deployments default to `DEBUG=False`. A new
+database starts empty; the local SQLite database is not included in deployments.
 
 For Render, set the web service's Build Command to:
 
 ```bash
-pip install -r requirements.txt && python manage.py collectstatic --no-input
+pip install -r requirements.txt && python manage.py migrate --no-input && python manage.py collectstatic --no-input
 ```
 
-WhiteNoise serves the collected files from `STATIC_ROOT`.
+This applies migrations on deploy and collects static assets. WhiteNoise serves
+the collected files from `STATIC_ROOT`.
