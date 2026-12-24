@@ -33,3 +33,16 @@ python manage.py runserver
 ```
 
 Open `http://127.0.0.1:8000/` in your browser.
+
+## Deploying on Vercel
+
+Vercel's function filesystem is not persistent, so production uses PostgreSQL
+instead of the local SQLite database. Create a Neon project, copy its pooled
+PostgreSQL connection string, then add it to the Vercel project as the
+`DATABASE_URL` environment variable for the environments you deploy. Keep the
+URL private and do not commit it.
+
+After setting `DATABASE_URL`, redeploy and apply the migrations against Neon by
+running `python manage.py migrate` in an environment where `DATABASE_URL` is
+set to that same connection string. A new Neon database starts empty; the
+local SQLite database is not included in deployments.
