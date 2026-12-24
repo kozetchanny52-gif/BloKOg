@@ -37,9 +37,12 @@ ALLOWED_HOSTS = [
     "127.0.0.1",
 ]
 
-deployment_host = os.getenv("VERCEL_URL")
-if deployment_host:
-    ALLOWED_HOSTS.append(deployment_host)
+for deployment_host in (
+    os.getenv("VERCEL_URL"),
+    os.getenv("RENDER_EXTERNAL_HOSTNAME"),
+):
+    if deployment_host and deployment_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(deployment_host)
 
 for host in os.getenv("DJANGO_ALLOWED_HOSTS", "").split(","):
     host = host.strip()
