@@ -29,6 +29,7 @@ DEBUG = True
 ALLOWED_HOSTS = [
     "blo-k-og-p1qk.vercel.app",
     "blo-k-og-gsgt-two.vercel.app",
+    ".vercel.app",
     "localhost",
     "127.0.0.1",
 ]
@@ -45,10 +46,15 @@ for host in os.getenv("DJANGO_ALLOWED_HOSTS", "").split(","):
 CSRF_TRUSTED_ORIGINS = [
     "https://blo-k-og-p1qk.vercel.app",
     "https://blo-k-og-gsgt-two.vercel.app",
+    "https://*.vercel.app",
 ]
 for host in ALLOWED_HOSTS:
     origin = f"https://{host}"
-    if host not in ("localhost", "127.0.0.1") and origin not in CSRF_TRUSTED_ORIGINS:
+    if (
+        host not in ("localhost", "127.0.0.1")
+        and not host.startswith(".")
+        and origin not in CSRF_TRUSTED_ORIGINS
+    ):
         CSRF_TRUSTED_ORIGINS.append(origin)
 
 # Application definition
