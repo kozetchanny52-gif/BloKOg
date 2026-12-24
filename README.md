@@ -46,3 +46,11 @@ After setting `DATABASE_URL`, redeploy and apply the migrations against Neon by
 running `python manage.py migrate` in an environment where `DATABASE_URL` is
 set to that same connection string. A new Neon database starts empty; the
 local SQLite database is not included in deployments.
+
+For Render, set the web service's Build Command to:
+
+```bash
+pip install -r requirements.txt && python manage.py collectstatic --no-input
+```
+
+WhiteNoise serves the collected files from `STATIC_ROOT`.
