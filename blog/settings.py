@@ -27,10 +27,29 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-change-me-before-pr
 DEBUG = True
 
 ALLOWED_HOSTS = [
+    "blo-k-og-p1qk.vercel.app",
     "blo-k-og-gsgt-two.vercel.app",
     "localhost",
     "127.0.0.1",
 ]
+
+deployment_host = os.getenv("VERCEL_URL")
+if deployment_host:
+    ALLOWED_HOSTS.append(deployment_host)
+
+for host in os.getenv("DJANGO_ALLOWED_HOSTS", "").split(","):
+    host = host.strip()
+    if host and host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(host)
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://blo-k-og-p1qk.vercel.app",
+    "https://blo-k-og-gsgt-two.vercel.app",
+]
+for host in ALLOWED_HOSTS:
+    origin = f"https://{host}"
+    if host not in ("localhost", "127.0.0.1") and origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(origin)
 
 # Application definition
 
